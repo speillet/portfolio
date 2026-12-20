@@ -228,14 +228,26 @@ h2 em { font-style: italic; color: var(--teal); }
 .timeline .tags { margin-top: 16px; }
 
 /* education closes the experience thread: it sits just under the haze instead of floating in open mist */
-.education-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(48px, 7vw, 112px); align-items: center; }
+.education-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(48px, 7vw, 112px); align-items: start; }
 .section-space.education-section { padding-block: clamp(24px, 3vw, 44px) clamp(56px, 6vw, 88px); }
-.education-detail { display: flex; align-items: flex-start; gap: 28px; padding: 30px 32px; border-radius: 6px; background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 1px var(--line); }
+.education-content { display: grid; gap: 24px; min-width: 0; }
+.education-detail { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 24px 28px; padding: 30px 32px; border-radius: 6px; background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 1px var(--line); }
+.education-detail > div { min-width: 0; }
 .education-date { padding-top: 11px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: .12em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .education-detail h3 { font-family: var(--serif); font-size: 32px; font-weight: 400; letter-spacing: -.015em; line-height: 1.2; }
 .education-detail p { margin-top: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.6; color: var(--ink-2); }
 .education-detail .education-degree { font-size: 19.5px; font-style: italic; color: var(--ink); }
-.education-mark { margin-left: auto; color: #7f799b; font-size: 26px; line-height: 1; }
+.education-topics { grid-column: 1 / -1; margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.education-topics li + li { margin-top: 10px; }
+.education-topics strong { color: var(--ink); font-weight: 600; }
+.education-certifications { padding-top: 16px; }
+.education-certifications h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.2; }
+.certification-list { margin: 18px 0 22px; padding: 0; list-style: none; }
+.certification-list li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 18px; padding-block: 16px; border-top: 1px solid var(--line); }
+.certification-list li > div { grid-column: 2; }
+.certification-list time { padding-top: 2px; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.certification-list h4 { margin: 0; font-size: 16px; font-weight: 550; line-height: 1.45; }
+.certification-list p { margin-top: 4px; color: var(--ink-2); font-size: 14px; }
 
 /* journal: the door to the blog */
 .journal-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(48px, 7vw, 112px); align-items: start; position: relative; }
@@ -292,9 +304,8 @@ h2 em { font-style: italic; color: var(--teal); }
   .project-visual { padding: 24px; }
   .workflow { padding-inline: 0; }
   .experience-layout, .education-section, .journal-section { gap: 56px; }
-  .education-detail { flex-wrap: wrap; gap: 14px 24px; }
-  .education-date { flex-basis: 100%; padding-top: 0; }
-  .education-detail > div { flex: 1; }
+  .education-detail { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .education-date { padding-top: 0; }
 }
 
 @media (max-width: 900px) {
@@ -353,6 +364,8 @@ h2 em { font-style: italic; color: var(--teal); }
 }
 
 @media (max-width: 480px) {
+  .certification-list li { grid-template-columns: 1fr; gap: 6px; }
+  .certification-list li > div { grid-column: auto; }
   .map-bottomline { flex-direction: column; align-items: stretch; }
   .layer-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .layer-controls button { flex-direction: column; justify-content: center; gap: 5px; min-height: 66px; padding: 8px 4px; border-radius: 14px; font-size: 13px; text-align: center; line-height: 1.2; }
@@ -389,7 +402,7 @@ h2 em { font-style: italic; color: var(--teal); }
   /* blurred shadows can print as solid blocks: hairlines instead */
   .button { box-shadow: inset 0 0 0 1.5px currentColor; }
   .map-canvas, .map-keys .map-key, .route-labels li, .project-visual, .workflow-step, .journal-entry { box-shadow: 0 0 0 1px var(--line-2); }
-  .map-panel, .project-visual, .timeline-item, .education-detail, .journal-entry, .contact-links { break-inside: avoid; }
+  .map-panel, .project-visual, .timeline-item, .education-detail, .certification-list li, .journal-entry, .contact-links { break-inside: avoid; }
 }
 
 /* ---------- painter: hero keys, insets & vignettes ---------- */
