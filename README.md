@@ -5,4 +5,4 @@
 > — Patrick Chamoiseau
 
 
-- [https://speillet.github.io/steblog](https://speillet.github.io/steblog/)
+[https://speillet.github.io/steblog](https://speillet.github.io/steblog/)
