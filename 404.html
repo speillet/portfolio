@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e4e9eb">
+    <meta name="robots" content="noindex">
+    <title>Page not found — Stéphane Peillet</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap">
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script src="./assets/main.js" defer></script>
+    <style>
+      /* 404 only. Layout, type and buttons come from styles.css (.hero, .button, .text-link…);
+         this adds the small painting and its drifting mist. The build copies the painted
+         sunrise of the homepage's blog entry into the empty vignette markers below, and adds a
+         base element (the SITE_URL path) so the relative URLs work at any address GitHub Pages
+         serves this page from. Links are never bare #fragments: with a base URL, they would
+         lead to the homepage. */
+      .lost-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+      .lost-page main { flex: 1; }
+      .lost-page .hero-intro { max-width: 24em; }
+      .lost-art { position: relative; min-width: 0; }
+      .lost-canvas {
+        position: relative; isolation: isolate; aspect-ratio: 420 / 250; overflow: hidden; border-radius: 4px;
+        background: radial-gradient(circle at 70% 34%, #ec5726 0 3.4%, rgba(236, 87, 38, 0) 3.6%), linear-gradient(#b9c3cf, #efd2bd 54%, #cbc2d1 54%, #a2b0bf);
+        box-shadow: 0 0 0 1px rgba(29, 40, 51, .14), 0 40px 70px -40px rgba(35, 40, 67, .55), 0 14px 26px -18px rgba(35, 40, 67, .35);
+      }
+      .lost-canvas > svg, .lost-canvas > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lost-canvas > img { object-fit: cover; }
+      .lost-canvas::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: var(--grain); background-size: 200px 200px; opacity: .2; border-radius: inherit; }
+      .lost-mist {
+        position: absolute; inset: 0 -30%; z-index: 1; pointer-events: none;
+        background:
+          radial-gradient(34% 11% at 30% 47%, rgba(247, 242, 237, .82), rgba(247, 242, 237, 0) 72%),
+          radial-gradient(28% 8% at 61% 36%, rgba(238, 230, 237, .7), rgba(238, 230, 237, 0) 70%),
+          radial-gradient(40% 12% at 47% 62%, rgba(245, 239, 233, .66), rgba(245, 239, 233, 0) 72%),
+          radial-gradient(26% 9% at 74% 80%, rgba(233, 227, 237, .56), rgba(233, 227, 237, 0) 70%);
+        filter: blur(3px);
+        animation: lost-drift 34s ease-in-out infinite alternate;
+      }
+      @keyframes lost-drift { from { transform: translateX(-9%); } to { transform: translateX(9%); } }
+    </style>
+  </head>
+  <body class="lost-page">
+    <header class="site-header wrap">
+      <a class="wordmark" href="./" aria-label="Stéphane Peillet, homepage">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="mark-sun" cx="16" cy="12" r="6"/><path class="mark-water" d="M6 22h20M9 26.5h14M12.5 30h7"/></svg>
+        <span>Stéphane Peillet<span class="wordmark-subtitle">AI engineer · IGN</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="./#projects">Projects</a>
+        <a href="./#experience">Experience</a>
+        <a href="./#journal">Blog</a>
+        <a href="./#contact">Let’s connect <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main class="hero wrap" id="main">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Error 404 · Page not found</p>
+        <h1>Lost in the <em>mist.</em></h1>
+        <p class="hero-intro">This page has drifted out of sight. The address may be mistyped, or the page may have moved.</p>
+        <p class="hero-detail">The shore is still close: head back to the homepage, or read the latest field notes.</p>
+        <div class="hero-actions">
+          <a class="button" href="./">Back to the homepage <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="./#journal">Read the blog <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="lost-art" aria-hidden="true">
+        <div class="map-topline"><span><span class="live-dot"></span> Somewhere in the mist</span><span class="map-index">FIG. 404</span></div>
+        <div class="lost-canvas"><!-- vignette:journal --><!-- /vignette:journal --><span class="lost-mist"></span></div>
+      </div>
+    </main>
+
+    <footer class="site-footer wrap"><span>© <span id="year">2026</span> Stéphane Peillet</span><span>AI, grounded in geography.</span><a href="./">Homepage</a></footer>
+  </body>
+</html>

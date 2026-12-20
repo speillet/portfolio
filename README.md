@@ -21,7 +21,11 @@ Open <http://127.0.0.1:4173>. After editing the source files, run `npm run build
 - `assets/blog.css`: article typography, table of contents, and reading layouts.
 - `assets/main.js`: accessible map perspective controls.
 - `assets/favicon.svg`: compass favicon.
-- `scripts/build.mjs`: copies only the website into `dist/` for deployment.
+- `assets/hero-painting.js`: the seeded, procedural impressionist painting of the hero (one landscape, three lights: dawn, morning haze, dusk).
+- `scripts/hero-svg.mjs`: dev helper (`node scripts/hero-svg.mjs`) that regenerates, from the same seeded scene, the hero's static fallback and overlays inside `index.html` and the painted vignettes in `assets/vignettes/`.
+- `404.html`: the GitHub Pages error page.
+- `scripts/build.mjs`: copies the website into `dist/`, then applies French typography (`scripts/typo-fr.mjs`: no-break spaces before `: ; ! ?` and inside « » in French text), adds canonical, Open Graph, Twitter and JSON-LD tags from each page's own metadata (`scripts/seo.mjs`), and writes `feed.xml` (Atom) and `sitemap.xml`. Absolute URLs use `SITE_URL` (default `https://speillet.github.io/steblog/`; override with `SITE_URL=… npm run build`). No `robots.txt`: crawlers never read one under a sub-path.
+- `scripts/social-cards.mjs`: dev helper that renders the 1200×630 sharing images in `assets/social/` with local Chrome.
 
 The site remains readable with JavaScript disabled. Map controls appear only when JavaScript is available. The map is an illustration, not geographic data or a live GeoSkills demonstration. Fonts load from Google Fonts, with local system fallbacks.
 
