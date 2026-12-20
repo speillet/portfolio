@@ -26,6 +26,13 @@ const setText = (selector, text) => {
   if (element) element.textContent = text;
 };
 
+const showCaption = (layer) => {
+  setText('#layer-title', layer.title);
+  setText('#layer-description', layer.description);
+  setText('#layer-number', layer.number);
+  setText('#layer-hour', layer.hour);
+};
+
 // Show one light of the painting. Clicks and ?mode= links share this path;
 // only clicks are announced in the live region.
 const selectLayer = (name, { announce = true } = {}) => {
@@ -35,15 +42,43 @@ const selectLayer = (name, { announce = true } = {}) => {
   for (const control of controls.querySelectorAll('button[data-layer]')) {
     control.setAttribute('aria-pressed', String(control.dataset.layer === name));
   }
-  setText('#layer-title', layer.title);
-  setText('#layer-description', layer.description);
-  setText('#layer-number', layer.number);
-  setText('#layer-hour', layer.hour);
+  showCaption(layer);
   if (announce) setText('#layer-announcement', `${layer.title}. ${layer.description}`);
+};
+
+// The caption keeps the height of its tallest light, so the buttons below it never move
+// when another light's texts wrap onto more lines. Measured with each light's texts in
+// place (synchronously, nothing is painted in between), again once the fonts have
+// arrived and whenever the caption's width changes.
+const captionText = document.querySelector('.map-caption > div');
+let captionWidth = 0;
+const reserveCaption = () => {
+  captionWidth = captionText.parentElement.clientWidth;
+  captionText.style.minHeight = '';
+  let tallest = 0;
+  for (const layer of Object.values(layers)) {
+    showCaption(layer);
+    tallest = Math.max(tallest, captionText.getBoundingClientRect().height);
+  }
+  showCaption(layers[map.dataset.mode] || layers.land);
+  captionText.style.minHeight = `${Math.ceil(tallest * 64) / 64}px`; // layout works in 1/64 px
 };
 
 if (map && controls) {
   controls.hidden = false;
+  if (captionText) {
+    reserveCaption();
+    if (document.fonts) document.fonts.ready.then(reserveCaption);
+    let queued = false;
+    window.addEventListener('resize', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (captionText.parentElement.clientWidth !== captionWidth) reserveCaption();
+      });
+    });
+  }
   controls.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-layer]');
     if (button && controls.contains(button)) selectLayer(button.dataset.layer);

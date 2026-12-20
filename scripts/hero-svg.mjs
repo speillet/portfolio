@@ -61,42 +61,60 @@ function dashGroup(list) {
 }
 
 /* ---------- fallback: a calm watercolour study of the dawn light ---------- */
+// Painted with the vignettes' pen (classes prefixed fb-, so its <style> stays inside the study):
+// broken sky strokes, a flat sun in its halo, roughened parcels, woods and trees in leaf-shaped
+// dabs with a violet shade side and a warm side toward the sun. Static parts go in as raw layers,
+// so everything keeps its painting order.
 function fallback() {
-  const out = [];
-  const haze = rgb(M.haze);
+  const haze = rgb(M.haze), dark = rgb(M.dark), leaf = rgb(M.leaf), shade = rgb(M.shade), leafLight = rgb(M.leafLight), lightC = rgb(M.light);
   const sky = M.sky.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
-  out.push(`<defs>
+  const woodShapes = S.woods.map((wd) => ipath(wd.outline)).join('');
+  const defs = `<defs>
 <linearGradient id="fb-sky" x1="0" y1="0" x2="0" y2="1">${sky}</linearGradient>
 <radialGradient id="fb-halo" cx="${M.sun.x}" cy="${M.sun.y}" r="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.halo}" stop-opacity="${M.haloAmt}"/><stop offset=".3" stop-color="${M.halo}" stop-opacity="${(M.haloAmt * 0.42).toFixed(2)}"/><stop offset="1" stop-color="${M.halo}" stop-opacity="0"/></radialGradient>
 <linearGradient id="fb-water" x1="0" y1="${HZ + 6}" x2="0" y2="${HZ + 86}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.water[0]}"/><stop offset="1" stop-color="${M.water[1]}"/></linearGradient>
 <linearGradient id="fb-river" x1="0" y1="${H}" x2="0" y2="${HZ + 60}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.river[0]}"/><stop offset="1" stop-color="${M.river[1]}"/></linearGradient>
 <linearGradient id="fb-mist" x1="0" y1="${HZ - 30}" x2="0" y2="${HZ + 160}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.haze}" stop-opacity="0"/><stop offset=".2" stop-color="${M.haze}" stop-opacity=".38"/><stop offset=".5" stop-color="${M.haze}" stop-opacity=".12"/><stop offset="1" stop-color="${M.haze}" stop-opacity="0"/></linearGradient>
 <radialGradient id="fb-vignette" cx="300" cy="320" r="512" gradientUnits="userSpaceOnUse"><stop offset=".42" stop-color="#565684" stop-opacity="0"/><stop offset="1" stop-color="#565684" stop-opacity=".24"/></radialGradient>
-<pattern id="fb-ripples" width="44" height="7" patternUnits="userSpaceOnUse"><path d="M3 2h12M24 5.5h8M37 2.5h5" stroke="#d7c3c8" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></pattern>
-<pattern id="trees" width="15" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><path d="M1 5q3-3 7-1M9 9q3-2 5 0M7 2q2-1 4 0" stroke="#7f9479" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".55"/><path d="M8 7.5q3-2.5 6-1M2 8q2-2 4-1" stroke="#2f4049" stroke-width="3" fill="none" opacity=".45"/><path d="M9 1.6h2.4" stroke="#c7b48c" stroke-width="2" stroke-linecap="round" opacity=".55"/></pattern>
-<pattern id="field-lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><path d="M0 0v7" stroke="#fff6ea" stroke-width="1.1" opacity=".22"/></pattern>
 <clipPath id="map-clip"><rect width="600" height="640"/></clipPath>
+<clipPath id="fb-woods"><path d="${woodShapes}"/></clipPath>
 <filter id="fb-rough" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035 .08" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter>
-</defs>`);
-  out.push('<g class="fallback" clip-path="url(#map-clip)">');
-  out.push(`<rect width="${W}" height="${HZ + 16}" fill="url(#fb-sky)"/><rect width="${W}" height="${HZ + 16}" fill="url(#fb-halo)"/>`);
-  // a few broad sky strokes
+</defs>`;
+  const pen = makePen(1, 30, 'fb-');
+  const fogged = (c, z, k = 1) => mix(c, haze, fog(M, z) * k);
+  pen.raw(`<rect width="${W}" height="${HZ + 16}" fill="url(#fb-sky)"/><rect width="${W}" height="${HZ + 16}" fill="url(#fb-halo)"/>`);
+
+  // sky: broad washes, then broken touches, warmed near the sun; pointed or flat-ended, never capsules
   const r = prng(5);
-  const skyStrokes = [];
-  for (let i = 0; i < 18; i++) {
-    const y = 12 + r() * (HZ - 20), x = r() * 600, len = 60 + r() * 140;
-    const c = mix(rgb(M.skyAccents[(r() * M.skyAccents.length) | 0]), rgb('#ffffff'), 0.1);
-    skyStrokes.push(`<path d="M${n(x - len / 2)} ${n(y)}q${n(len / 2)} ${n(-2 - r() * 3)} ${n(len)} 0" stroke="${hex(c)}" stroke-width="${n(3 + r() * 6)}" opacity="${(0.18 + r() * 0.22).toFixed(2)}"/>`);
+  const skyColour = (x, y, white) => {
+    let c = mix(rgb(M.skyAccents[(r() * M.skyAccents.length) | 0]), [255, 255, 255], white);
+    const ds = Math.hypot(x - M.sun.x, (y - M.sun.y) * 1.5);
+    if (ds < 170) c = mix(c, rgb(M.halo), (1 - ds / 170) * 0.55);
+    return c;
+  };
+  pen.layer();
+  for (let i = 0; i < 16; i++) {
+    const y = 10 + r() * (HZ - 18), x = r() * 660 - 30, len = 70 + r() * 150, wd = 4 + r() * 7;
+    const c = skyColour(x, y, 0.1), a = 0.16 + r() * 0.18;
+    if (r() < 0.5) pen.leaf(x, y, (r() - 0.5) * 0.05, len, wd * 0.85, c, a, (r() - 0.5) * wd * 0.5);
+    else pen.stroke(x, y, (r() - 0.5) * 0.05, len, wd, c, a, 'butt', (r() - 0.5) * 0.04);
   }
-  out.push(`<g fill="none" stroke-linecap="round">${skyStrokes.join('')}</g>`);
-  out.push(`<circle cx="${M.sun.x}" cy="${M.sun.y}" r="${M.sun.r * 1.5}" fill="${M.sun.color}" opacity=".16"/><circle cx="${M.sun.x}" cy="${M.sun.y}" r="${M.sun.r}" fill="${M.sun.color}"/>`);
-  // far shore
+  pen.layer();
+  for (let i = 0; i < 24; i++) {
+    const y = 8 + Math.pow(r(), 0.8) * (HZ - 12), x = r() * 640 - 20, len = 14 + r() * 40 * (0.5 + y / HZ), wd = 1.8 + r() * 2.6;
+    const c = skyColour(x, y, 0.06), a = 0.24 + r() * 0.3, roll = r();
+    if (roll < 0.45) pen.leaf(x, y, (r() - 0.5) * 0.16, len, wd, c, a, (r() - 0.5) * wd * 0.6);
+    else if (roll < 0.7) pen.lens(x, y, (r() - 0.5) * 0.16 + (r() < 0.5 ? Math.PI : 0), len, wd, c, a, 0);
+    else pen.stroke(x, y, (r() - 0.5) * 0.16, len, wd, c, a, 'butt', (r() - 0.5) * 0.1);
+  }
+  // the sun: a flat vivid disc, slightly irregular, with a warm highlight; its glow is the halo
+  pen.layer();
+  const sr = prng(7), sun = M.sun;
+  pen.raw([0, 1, 2].map((i) => `<circle cx="${n(sun.x + (sr() - 0.5) * 1.4)}" cy="${n(sun.y + (sr() - 0.5) * 1.2)}" r="${n(sun.r * (0.95 + sr() * 0.08))}" fill="${sun.color}"${i ? ' fill-opacity=".55"' : ''}/>`).join('')
+    + `<path d="M${n(sun.x - sun.r * 0.7)} ${n(sun.y - sun.r * 0.32)}q${n(sun.r * 0.55)} ${n(-sun.r * 0.1)} ${n(sun.r * 1.1)} ${n(-sun.r * 0.06)}" stroke="${sun.core}" stroke-width="${n(sun.r * 0.35)}" stroke-opacity=".35"/>`);
+  // far shore, land base and the parcels (roughened like a wash)
   const far = [];
   for (let x = -10; x <= 610; x += 20) far.push([x, HZ + 2 - 4 * Math.sin(x / 70) - 2.5 * Math.sin(x / 23 + 1)]);
-  out.push(`<path d="M-10 ${HZ + 14}${far.map((p) => `L${n(p[0])} ${n(p[1])}`).join('')}L610 ${HZ + 14}Z" fill="${M.farShore}" opacity=".75"/>`);
-  // land base
-  out.push(`<rect y="${HZ + 40}" width="${W}" height="${H - HZ - 40}" fill="${hex(mix(rgb(M.base), haze, 0.25))}"/>`);
-  // parcels
   const q = (c) => hex(c.map((v) => Math.round(v / 6) * 6));
   const byColour = new Map();
   S.parcels.forEach((p) => {
@@ -106,57 +124,111 @@ function fallback() {
     if (!byColour.has(c)) byColour.set(c, []);
     byColour.get(c).push(ipath(p.s));
   });
-  out.push(`<g filter="url(#fb-rough)">${[...byColour].map(([c, d]) => `<path d="${d.join('')}" fill="${c}"/>`).join('')}</g>`);
-  // woods
-  out.push(`<rect y="${HZ + 30}" width="${W}" height="${H - HZ - 30}" fill="url(#field-lines)"/>`);
-  // woods: a green-slate mass with a dabbed canopy texture, roughened like the parcels
-  out.push(`<g filter="url(#fb-rough)">${S.woods.map((wd) => { const d = ipath(wd.outline); return `<path d="${d}" fill="${hex(mix(mix(rgb(M.dark), rgb(M.leaf), 0.45), haze, fog(M, wd.c[1]) * 0.85))}"/><path d="${d}" fill="url(#trees)" opacity="${(0.95 - fog(M, wd.c[1]) * 0.7).toFixed(2)}"/>`; }).join('')}</g>`);
-  // road
-  out.push(`<path d="${ipath(S.road.map((g) => P(g[0], g[1])).filter((p, i) => i % 2 === 0), false)}" fill="none" stroke="${hex(mix(rgb(M.road), haze, 0.3))}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`);
-  // river
-  out.push(`<path d="${ipath(S.riverPoly.filter((p, i) => i % 2 === 0))}" fill="url(#fb-river)"/>`);
-  // estuary + ripples + glitter
+  pen.raw(`<path d="M-10 ${HZ + 14}${far.map((p) => `L${n(p[0])} ${n(p[1])}`).join('')}L610 ${HZ + 14}Z" fill="${M.farShore}" opacity=".75"/>`
+    + `<rect y="${HZ + 40}" width="${W}" height="${H - HZ - 40}" fill="${hex(mix(rgb(M.base), haze, 0.25))}"/>`
+    + `<g filter="url(#fb-rough)">${[...byColour].map(([c, d]) => `<path d="${d.join('')}" fill="${c}"/>`).join('')}`);
+  // broken colour: in the near and middle fields, a lighter and a deeper wash along the furrows
+  pen.layer();
+  const pr = prng(17);
+  S.parcels.filter((p) => p.z < 3.2).forEach((p) => {
+    const at = (u, v) => P((p.w[0][0] * (1 - u) + p.w[1][0] * u) * (1 - v) + (p.w[3][0] * (1 - u) + p.w[2][0] * u) * v, (p.w[0][1] * (1 - u) + p.w[1][1] * u) * (1 - v) + (p.w[3][1] * (1 - u) + p.w[2][1] * u) * v);
+    const bc = mix(lightAt(M, ...at(0.5, 0.5), mix(rgb(M.classes[p.cls]), rgb(M.base), 0.12), 0.9), haze, fog(M, p.z));
+    [[lightC, 0.3 + pr() * 0.2], [shade, 0.22 + pr() * 0.16]].forEach(([tone, k], i) => {
+      const u = 0.25 + pr() * 0.5, v = 0.32 + pr() * 0.36, a = at(u, v - 0.3), b = at(u, v + 0.3), c = at(u - 0.14, v), d = at(u + 0.14, v);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), wd = Math.hypot(d[0] - c[0], d[1] - c[1]) * (0.5 + pr() * 0.4);
+      if (len < 6 || wd < 2) return;
+      pen.leaf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]), len, wd, mix(bc, tone, k), i ? 0.3 : 0.38, (pr() - 0.5) * wd * 0.5);
+    });
+  });
+  pen.layer();
+  pen.raw('</g>');
+
+  // woods: a green-slate mass, then dabs clipped to its outline (violet shade, mid greens, and a
+  // warm edge toward the sun), all roughened together like the parcels
+  pen.layer();
+  pen.raw(`<g filter="url(#fb-rough)">${S.woods.map((wd) => `<path d="${ipath(wd.outline)}" fill="${hex(fogged(mix(dark, leaf, 0.45), wd.c[1], 0.85))}"/>`).join('')}<g clip-path="url(#fb-woods)">`);
+  const wr = prng(13), woodDabs = [[], [], []];
+  S.woods.forEach((wd) => {
+    const c0 = P(wd.c[0], wd.c[1]), rx = wd.r[0] * 300 / wd.c[1];
+    const xs = wd.outline.map((p) => p[0]), ys = wd.outline.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const count = Math.round(clamp((x1 - x0) * (y1 - y0) / 120, 16, 80));
+    for (let placed = 0, tries = 0; placed < count && tries < count * 30; tries++) {
+      const x = x0 + wr() * (x1 - x0), y = y0 + wr() * (y1 - y0);
+      if (!inPoly(x, y, wd.outline)) continue;
+      placed++;
+      const z = (H - HZ) / (y - HZ), rad = 19 / z * (0.75 + wr() * 0.6);
+      const ex = x - c0[0], ey = y - c0[1], el = Math.hypot(ex, ey) || 1, lx = sun.x - x, ly = sun.y - y, ll = Math.hypot(lx, ly);
+      const lit = clamp((ex * lx + ey * ly) / (el * ll) * 1.2 + 0.1, 0, 1) * clamp(el / (rx * 0.6), 0, 1);
+      const roll = wr(), ang = (wr() - 0.5) * 1.5;
+      if (roll < lit * 0.75) woodDabs[2].push([x, y, ang, rad * (0.8 + wr() * 0.6), rad * (0.35 + wr() * 0.2), lightAt(M, x, y, mix(mix(leaf, leafLight, 0.4 + wr() * 0.4), lightC, 0.12 + wr() * 0.25), 1), 0.55 + wr() * 0.3, z]);
+      else if (roll < lit * 0.75 + 0.38) woodDabs[0].push([x - lx / ll * rad * 0.2, y + rad * 0.1, ang, rad * (1.2 + wr() * 0.7), rad * (0.6 + wr() * 0.3), mix(dark, shade, 0.25 + wr() * 0.4), 0.6 + wr() * 0.25, z]);
+      else woodDabs[1].push([x, y, ang * 1.6, rad * (1 + wr() * 0.7), rad * (0.45 + wr() * 0.3), wr() < 0.7 ? mix(leaf, dark, 0.15 + wr() * 0.4) : mix(leaf, shade, 0.2 + wr() * 0.25), 0.65 + wr() * 0.25, z]);
+    }
+  });
+  woodDabs.forEach((list, i) => {
+    pen.layer();
+    list.forEach(([x, y, ang, len, wd, c, a, z]) => {
+      const col = fogged(c, z, 0.85);
+      if (i === 1 && wr() < 0.5) pen.lens(x, y, ang + (wr() < 0.5 ? Math.PI : 0), len, wd, col, a, (wr() - 0.5) * wd * 0.6);
+      else pen.leaf(x, y, ang, len, wd, col, a, (wr() - 0.5) * wd * 0.6);
+    });
+  });
+  pen.layer();
+  pen.raw('</g></g>');
+
+  // road, river, estuary with its ripples, and the vermilion glitter
   const shore = S.shore.filter((p, i) => p[0] > -40 && p[0] < 640 && i % 3 === 0);
   const estuary = `M-10 ${HZ + 7}L610 ${HZ + 7}L610 ${Math.round(S.shoreY(600))}` + shore.slice().reverse().map((p) => `L${Math.round(p[0])} ${n(p[1])}`).join('') + `L-10 ${Math.round(S.shoreY(0))}Z`;
-  out.push(`<path d="${estuary}" fill="url(#fb-water)"/><path d="${estuary}" fill="url(#fb-ripples)"/>`);
   const gl = [];
   const rg = prng(9);
   for (let y = HZ + 9; y < HZ + 70; y += 3.2) {
     const near = (y - HZ) / 70;
-    const x = M.sun.x + (rg() - 0.5) * (8 + near * 30), len = 5 + rg() * (8 + near * 12);
+    const x = sun.x + (rg() - 0.5) * (8 + near * 30), len = 5 + rg() * (8 + near * 12);
     gl.push({ x: x - len / 2, y, len, c: M.glitter[(rg() * 3) | 0], w: 1.4 + rg() * 1.6, a: 0.65 + rg() * 0.35 });
   }
-  out.push(`<g fill="none" stroke-linecap="round">${dashGroup(gl)}</g>`);
-  // trees (riparian, lone and a share of the hedges): two or three broken dabs each,
-  // a violet shade side and a warm lit side, never a single round blob
-  const tr = prng(3);
-  const treeGroups = new Map();
-  const addDab = (key, seg) => { if (!treeGroups.has(key)) treeGroups.set(key, []); treeGroups.get(key).push(seg); };
-  const qc = (c) => hex(c.map((v) => Math.round(v / 10) * 10));
-  S.trees.filter((t) => (t[3] === 'river' && tr() < 0.42 && t[1] < 4.5) || t[3] === 'lone').forEach((t) => {
-    const p = P(t[0], t[1]), rad = Math.max(0.8, t[2] * 300 / t[1] * 1.05);
-    const f = Math.round(fog(M, t[1]) * 4) / 4;
-    const x = p[0], y = p[1] - rad * 0.6;
-    const dabs = [[-0.28, 0.12, 1.5, mix(mix(rgb(M.dark), rgb(M.shade), 0.35), haze, f), '.8', 0.95],
-      [0.12, -0.12, 1.3, mix(mix(rgb(M.dark), rgb(M.leaf), 0.35 + tr() * 0.35), haze, f), '.85', 0.95],
-      [0.34, -0.28, 0.8, mix(mix(rgb(M.leaf), rgb(M.leafLight), 0.55), haze, f), '.7', 0.55]];
-    dabs.forEach(([ox, oy, len, c, a, wk], i) => {
-      const ang = (tr() - 0.5) * 1.2 + (i === 2 ? -0.6 : 0), L = rad * len * (0.8 + tr() * 0.4);
-      const cx = x + ox * rad * 1.6, cy = y + oy * rad * 1.6;
-      const dx = Math.cos(ang) * L / 2, dy = Math.sin(ang) * L / 2;
-      addDab(`${qc(c)}|${Math.max(1, Math.round(rad * wk * 2) / 2)}|${a}`, [Math.round(cx - dx), Math.round(cy - dy), Math.round(dx * 2) || 1, Math.round(dy * 2)]);
-    });
+  pen.raw(`<path d="${ipath(S.road.map((g) => P(g[0], g[1])).filter((p, i) => i % 2 === 0), false)}" stroke="${hex(mix(rgb(M.road), haze, 0.3))}" stroke-width="3" opacity=".8"/>`
+    + `<path d="${ipath(S.riverPoly.filter((p, i) => i % 2 === 0))}" fill="url(#fb-river)"/>`
+    + `<path d="${estuary}" fill="url(#fb-water)"/>`);
+  // ripples on the estuary: broken horizontal strokes, longer toward the viewer, lighter where
+  // they catch the sky and deeper elsewhere (the glitter column comes after them)
+  pen.layer();
+  const rp = prng(29);
+  for (let i = 0; i < 60; i++) {
+    const y = HZ + 9 + Math.pow(rp(), 1.15) * 70, near = (y - HZ) / 80, x = rp() * 640 - 20;
+    if (y > S.shoreY(Math.max(0, Math.min(600, x))) - 2) continue;
+    const c = rp() < 0.6 ? mix(rgb('#d7c3c8'), [255, 246, 240], rp() * 0.4) : mix(rgb(M.water[1]), rgb(M.shade), 0.25 + rp() * 0.2);
+    const len = 6 + rp() * (12 + near * 26), wd = 1 + rp() * (0.8 + near * 1.4), a = 0.3 + rp() * 0.32;
+    if (rp() < 0.5) pen.stroke(x, y, (rp() - 0.5) * 0.04, len, wd, c, a, 'butt', (rp() - 0.5) * 0.06);
+    else pen.leaf(x, y, (rp() - 0.5) * 0.04, len, wd, c, a, 0);
+  }
+  pen.layer();
+  pen.raw(`<g>${dashGroup(gl)}</g>`);
+
+  // trees by the river, in the meadows and along the road: a soft violet shadow away from the
+  // sun, a violet-green shade side, a body of leaf greens, and a warm touch on the side of the sun
+  const tr = prng(3), treeDabs = [[], [], [], []];
+  S.trees.filter((t) => (t[3] === 'river' && t[1] < 4.5 && tr() < 0.26) || t[3] === 'lone' || t[3] === 'poplar').forEach((t) => {
+    const p = P(t[0], t[1]), rad = Math.max(1, t[2] * 300 / t[1] * 1.05), poplar = t[3] === 'poplar';
+    const h = poplar ? rad * 4.4 : rad * 1.2, cy = p[1] - h * 0.5;
+    const lx = sun.x - p[0], ly = sun.y - cy, ll = Math.hypot(lx, ly) || 1, ux = lx / ll, uy = ly / ll;
+    if (rad > 2.2) treeDabs[0].push(['lens', p[0] - ux * rad * 0.9, p[1] - uy * rad * 0.2, Math.atan2(-uy * 0.3, -ux), rad * (poplar ? 2.6 : 1.8), rad * 0.55, mix(shade, dark, 0.12), 0.2, t[1]]);
+    if (poplar) {
+      treeDabs[1].push(['leaf', p[0] - ux * rad * 0.15, cy, Math.PI / 2 + (tr() - 0.5) * 0.1, h, rad * 0.95, mix(dark, leaf, 0.3 + tr() * 0.3), 0.85, t[1]]);
+      treeDabs[3].push(['leaf', p[0] + ux * rad * 0.3, cy - h * 0.05, Math.PI / 2, h * 0.5, rad * 0.4, lightAt(M, p[0], p[1], mix(mix(leaf, leafLight, 0.6), lightC, 0.25), 1), 0.7, t[1]]);
+      return;
+    }
+    treeDabs[1].push(['lens', p[0] - ux * rad * 0.25, cy + rad * 0.15, (tr() - 0.5) * 1.2 + (ux > 0 ? Math.PI : 0), rad * (1.5 + tr() * 0.4), rad * (0.95 + tr() * 0.25), mix(dark, shade, 0.3 + tr() * 0.25), 0.8, t[1]]);
+    treeDabs[2].push(['leaf', p[0] + (tr() - 0.5) * rad * 0.4, cy - rad * 0.08, (tr() - 0.5) * 1.6, rad * (1.1 + tr() * 0.4), rad * (0.6 + tr() * 0.2), mix(dark, leaf, 0.4 + tr() * 0.3), 0.85, t[1]]);
+    treeDabs[3].push(['leaf', p[0] + ux * rad * 0.38, cy + uy * rad * 0.3 - rad * 0.12, Math.atan2(ux, -uy) + (tr() - 0.5) * 0.6, rad * (0.7 + tr() * 0.4), rad * (0.32 + tr() * 0.14), lightAt(M, p[0], p[1], mix(mix(leaf, leafLight, 0.45 + tr() * 0.3), lightC, 0.15 + tr() * 0.2), 1), 0.75, t[1]]);
   });
-  out.push(`<g fill="none" stroke-linecap="round">${[...treeGroups].map(([key, segs]) => {
-    const [c, w, a] = key.split('|');
-    segs.sort((u, v) => u[1] - v[1] || u[0] - v[0]);
-    let d = '', px = 0, py = 0;
-    segs.forEach((g, i) => { d += (i ? `m${nums([g[0] - px, g[1] - py])}` : `M${nums([g[0], g[1]])}`) + `l${nums([g[2], g[3]])}`; px = g[0] + g[2]; py = g[1] + g[3]; });
-    return `<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${a}"/>`;
-  }).join('')}</g>`);
-  out.push(`<rect y="${HZ - 30}" width="${W}" height="190" fill="url(#fb-mist)"/><rect width="${W}" height="${H}" fill="url(#fb-vignette)"/>`);
-  out.push('</g>');
-  return out.join('\n');
+  treeDabs.forEach((list) => {
+    pen.layer();
+    list.forEach(([kind, x, y, ang, len, wd, c, a, z]) => pen[kind](x, y, ang, len, wd, mix(c, haze, Math.round(fog(M, z) * 4) / 4), a, 0));
+  });
+  pen.layer();
+  pen.raw(`<rect y="${HZ - 30}" width="${W}" height="190" fill="url(#fb-mist)"/><rect width="${W}" height="${H}" fill="url(#fb-vignette)"/>`);
+  return `${defs}\n<g class="fallback" clip-path="url(#map-clip)" fill="none" stroke-linecap="round">${pen.emit()}</g>`;
 }
 
 /* ---------- overlay: what each perspective adds, drawn crisp ---------- */
@@ -173,12 +245,17 @@ function overlay() {
   const sat = [148, 74];
 
   // land-cover perspective: segmentation outlines over the middle distance (the near parcels
-  // are too large to outline, the far ones too small), cut away where the river and woods lie
+  // are too large to outline, the far ones too small), cut away where the river and woods lie.
+  // The painted parcels are inset by m on every side; the outline follows the full parcel, so
+  // neighbours share one edge (a segmentation mask), not two parallel lines.
   const outline = new Map();
   const addOutline = (a, d) => { if (!outline.has(a)) outline.set(a, []); outline.get(a).push(d); };
+  const SG = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
   S.parcels.forEach((p) => {
     if (p.z < 1.3 || p.z > 3.8) return;
-    addOutline(p.z < 1.9 ? '.5' : p.z < 2.7 ? '.38' : '.24', ipath(p.s));
+    const [s, c] = p.dir, ua = [c, -s], ub = [s, c], m = 0.012;
+    const full = p.w.map((g, i) => P(g[0] + m * (SG[i][0] * ua[0] + SG[i][1] * ub[0]), g[1] + m * (SG[i][0] * ua[1] + SG[i][1] * ub[1])));
+    addOutline(p.z < 1.9 ? '.5' : p.z < 2.7 ? '.38' : '.24', ipath(full));
   });
   const woodsNear = S.woods.filter((wd) => wd.c[1] < 4);
   const woods = woodsNear.map((wd) => ipath(wd.outline.filter((q, i) => i % 2 === 0))).join('');
@@ -287,8 +364,9 @@ const nums = (list) => list.reduce((s, v, i) => s + (i && v >= 0 ? ' ' : '') + v
 // A pen that records brush marks and writes them as SVG paths. At the end the colours are
 // reduced to a small palette (k-means), and marks of the same colour, width, cap and opacity
 // share one <path>; layers keep the painting order (washes, body, accents).
-// Coordinates are integers in units of 1/k.
-function makePen(k, paletteSize = 44) {
+// Coordinates are integers in units of 1/k. Class names start with `prefix`: a pen whose
+// <style> is inlined in a page (the hero study) uses one, so its rules cannot reach the page.
+function makePen(k, paletteSize = 44, prefix = '') {
   const layers = [];
   let marks;
   const q = (v) => Math.round(v * k);
@@ -356,15 +434,15 @@ function makePen(k, paletteSize = 44) {
         }
         for (const g of groups.values()) {
           if (g.raw) { out += g.raw; continue; }
-          const c = [g.t + g.ci.toString(36)];
+          const c = [prefix + g.t + g.ci.toString(36)];
           used[g.t].add(g.ci);
-          if (g.t === 's') { c.push(cls(used.w, g.w, 'w')); if (g.cap !== 'round') c.push('b'); }
-          if (g.a < 1) c.push(cls(used.o, g.a, 'o'));
+          if (g.t === 's') { c.push(cls(used.w, g.w, prefix + 'w')); if (g.cap !== 'round') c.push(prefix + 'b'); }
+          if (g.a < 1) c.push(cls(used.o, g.a, prefix + 'o'));
           out += `<path class="${c.join(' ')}" d="${g.d.join('')}"/>`;
         }
       }
-      const css = [...used.s].map((i) => `.s${i.toString(36)}{stroke:${hexes[i]}}`).join('') + [...used.f].map((i) => `.f${i.toString(36)}{fill:${hexes[i]}}`).join('')
-        + [...used.w].map(([v, c]) => `.${c}{stroke-width:${v}}`).join('') + [...used.o].map(([v, c]) => `.${c}{stroke-opacity:${fmtA(v)};fill-opacity:${fmtA(v)}}`).join('') + '.b{stroke-linecap:butt}';
+      const css = [...used.s].map((i) => `.${prefix}s${i.toString(36)}{stroke:${hexes[i]}}`).join('') + [...used.f].map((i) => `.${prefix}f${i.toString(36)}{fill:${hexes[i]}}`).join('')
+        + [...used.w].map(([v, c]) => `.${c}{stroke-width:${v}}`).join('') + [...used.o].map(([v, c]) => `.${c}{stroke-opacity:${fmtA(v)};fill-opacity:${fmtA(v)}}`).join('') + `.${prefix}b{stroke-linecap:butt}`;
       out = `<style>${css}</style>` + out;
       return out;
     },
@@ -426,7 +504,9 @@ function estuary(o) {
   defs.push(`<linearGradient id="w" x1="0" y1="${q(hz)}" x2="0" y2="${q(h)}" gradientUnits="userSpaceOnUse">${o.waterFill.map(([of, c]) => `<stop offset="${of}" stop-color="${c}"/>`).join('')}</linearGradient>`);
   defs.push(`<clipPath id="c"><rect width="${q(w)}" height="${q(hz + 0.6)}"/></clipPath>`);
   if (o.bottomShade) defs.push(`<linearGradient id="b" x1="0" y1="${q(h - o.bottomShade[0])}" x2="0" y2="${q(h)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${o.bottomShade[1]}" stop-opacity="0"/><stop offset="1" stop-color="${o.bottomShade[1]}"/></linearGradient>`);
-  pen.raw(`<rect width="${q(w)}" height="${q(hz + 2)}" fill="url(#s)"/><rect width="${q(w)}" height="${q(hz + 2)}" fill="url(#g)"/>`);
+  // the halo reaches above the top edge: where the sky fades out at the top, the halo fades with it
+  if (o.topFade) defs.push(`<linearGradient id="t" x1="0" y1="${q(o.topFade[0])}" x2="0" y2="${q(o.topFade[1])}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${q(w)}" height="${q(hz + 2)}"><rect width="${q(w)}" height="${q(hz + 2)}" fill="url(#t)"/></mask>`);
+  pen.raw(`<rect width="${q(w)}" height="${q(hz + 2)}" fill="url(#s)"/><rect width="${q(w)}" height="${q(hz + 2)}" fill="url(#g)"${o.topFade ? ' mask="url(#m)"' : ''}/>`);
 
   // sky: broad washes (flat or tapered brush), then broken touches gathered in drifts
   pen.layer();
@@ -453,14 +533,12 @@ function estuary(o) {
     mark(x, y, (r() - 0.5) * 0.2, (12 + r() * 46 * (0.5 + y / hz)) * k, (1.6 + r() * 3.6) * k, c, a);
   }
 
-  // the sun: a flat vivid disc, slightly irregular, crossed by thin bands of mist
+  // the sun: a flat vivid disc, slightly irregular, with a warm highlight; its glow is the
+  // radial halo behind the sky (no rings drawn around it)
   pen.layer();
   const sun = [];
-  sun.push(`<circle cx="${q(sx)}" cy="${q(sy)}" r="${q(sr * 2.1)}" fill="${o.halo}" fill-opacity=".12"/><circle cx="${q(sx)}" cy="${q(sy)}" r="${q(sr * 1.35)}" fill="${o.halo}" fill-opacity=".2"/>`);
   for (let i = 0; i < 3; i++) sun.push(`<circle cx="${q(sx + (r() - 0.5) * sr * 0.08)}" cy="${q(sy + (r() - 0.5) * sr * 0.07)}" r="${q(sr * (0.95 + r() * 0.07))}" fill="${o.sunColor}"${i ? ' fill-opacity=".55"' : ''}/>`);
   sun.push(`<path d="M${q(sx - sr * 0.7)} ${q(sy - sr * 0.28)}q${q(sr * 0.55)} ${q(-sr * 0.12)} ${q(sr * 1.1)} ${q(-sr * 0.04)}" stroke="${o.sunCore}" stroke-width="${q(sr * 0.3)}" stroke-opacity=".35"/>`);
-  const band = (dy, len, wd, a) => `<path d="M${q(sx - len / 2)} ${q(sy + dy)}q${q(len / 2)} ${q(-wd * 0.3)} ${q(len)} 0" stroke="${o.skyInk[1]}" stroke-width="${q(wd)}" stroke-opacity="${a}"/>`;
-  sun.push(band(sr * 0.34, sr * 2.8, Math.max(1.4, sr * 0.12), 0.45) + band(-sr * 0.46, sr * 1.8, Math.max(1, sr * 0.08), 0.32));
   pen.raw(`<g clip-path="url(#c)">${sun.join('')}</g>`);
 
   // water ground, then the far shore lost in the haze

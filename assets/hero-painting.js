@@ -456,6 +456,81 @@ function shorePath(ctx, scene) {
   ctx.closePath();
 }
 
+// The satellite swath on screen. Its four edges stay straight lines under the projection, and
+// they split the land into five regions: 0 outside (one side), 1-3 the three strips, 4 outside
+// (other side). region(x, y) names the region of a point; span(p) gives the regions a parcel's
+// brushwork can reach (strokes start up to 6% beyond the parcel's sides and run up to about
+// 16px / z^0.66 further); where() tells whether one mark lies inside a region, crosses its
+// edge or misses it; cut() shortens a crossing mark to the region; clip(ctx, r) clips to one
+// region. Regions are painted in order and each strip's clip reaches 0.75px past its edges, so
+// the next region's wash always lands on paint, never on a hairline gap.
+function swathRegions(scene) {
+  var sw = scene.swath;
+  function at(d, z) { var t = (z - sw.o[1] - sw.n[1] * d) / sw.d[1]; return P(sw.o[0] + sw.n[0] * d + sw.d[0] * t, z); }
+  var lines = [-sw.half, -sw.half / 3, sw.half / 3, sw.half].map(function (d) {
+    var a = at(d, 0.5), b = at(d, 12), ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy);
+    var n = [-uy / ul, ux / ul], t = at(d + 0.1, 2);
+    if ((t[0] - a[0]) * n[0] + (t[1] - a[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    return { a: a, b: b, u: [ux / ul, uy / ul], n: n };
+  });
+  function off(p, v, s) { return [p[0] + v[0] * s, p[1] + v[1] * s]; }
+  function dist(L, x, y) { return (x - L.a[0]) * L.n[0] + (y - L.a[1]) * L.n[1]; }
+  var CORNERS = [[-0.06, -0.06], [1.06, -0.06], [1.06, 1.06], [-0.06, 1.06]];
+  return {
+    region: function (x, y) { var k = 0; lines.forEach(function (L) { if (dist(L, x, y) > 0) k++; }); return k; },
+    // a mark centred at (x, y) reaching `reach` px: 1 if it lies wholly inside region r,
+    // 2 if it crosses one of the region's edges, 0 if it cannot touch the region
+    where: function (r, x, y, reach) {
+      var m = Math.min(r < 1 ? 1e9 : dist(lines[r - 1], x, y), r > 3 ? 1e9 : -dist(lines[r], x, y));
+      return m > reach ? 1 : m > -reach ? 2 : 0;
+    },
+    // the part of a mark's centre line inside region r, as a shorter mark (null if too short)
+    cut: function (r, m) {
+      var hx = m.dx * m.len / 2, hy = m.dy * m.len / 2, x0 = m.x - hx, y0 = m.y - hy, t0 = 0, t1 = 1;
+      function keep(L, sign) {
+        var a = sign * dist(L, x0, y0), b = sign * dist(L, x0 + 2 * hx, y0 + 2 * hy);
+        if (a < 0 && b < 0) t1 = -1;
+        else if (a < 0) t0 = Math.max(t0, a / (a - b));
+        else if (b < 0) t1 = Math.min(t1, a / (a - b));
+      }
+      if (r > 0) keep(lines[r - 1], 1);
+      if (r < 4) keep(lines[r], -1);
+      if ((t1 - t0) * m.len < 0.5) return null;
+      var t = (t0 + t1) / 2;
+      return { x: x0 + 2 * hx * t, y: y0 + 2 * hy * t, dx: m.dx, dy: m.dy, len: m.len * (t1 - t0), w: m.w, big: m.big, r1: m.r1, r3: m.r3, r4: m.r4, r5: m.r5 };
+    },
+    span: function (p) {
+      var q = p.w, zmin = 1e9, pts = CORNERS.map(function (uv) {
+        var u = uv[0], v = uv[1];
+        var gx = (q[0][0] * (1 - u) + q[1][0] * u) * (1 - v) + (q[3][0] * (1 - u) + q[2][0] * u) * v;
+        var z = (q[0][1] * (1 - u) + q[1][1] * u) * (1 - v) + (q[3][1] * (1 - u) + q[2][1] * u) * v;
+        zmin = Math.min(zmin, z);
+        return P(gx, Math.max(z, 0.3));
+      });
+      var m = 18 / Math.pow(Math.max(zmin, 0.62), 0.66) + 1, lo = 0, hi = 0;
+      lines.forEach(function (L) {
+        var dmin = 1e9, dmax = -1e9;
+        pts.forEach(function (c) { var d = dist(L, c[0], c[1]); dmin = Math.min(dmin, d); dmax = Math.max(dmax, d); });
+        if (dmin > m) lo++;
+        if (dmax > -m) hi++;
+      });
+      return [Math.min(lo, hi), hi];
+    },
+    clip: function (ctx, r) {
+      var far = 4000, eps = 0.75, quad;
+      if (r === 0 || r === 4) {
+        var L = lines[r ? 3 : 0], a = off(L.a, L.u, -far), b = off(L.b, L.u, far), s = r ? far : -far;
+        quad = [a, b, off(b, L.n, s), off(a, L.n, s)];
+      } else {
+        var L0 = lines[r - 1], L1 = lines[r];
+        quad = [off(L0.a, L0.n, -eps), off(L0.b, L0.n, -eps), off(L1.b, L1.n, eps), off(L1.a, L1.n, eps)];
+      }
+      polyPath(ctx, quad);
+      ctx.clip();
+    }
+  };
+}
+
 // each land-cover colour breaks into a few neighbouring hues
 var ECHO = { wheat: '#e9b98f', meadow: '#7fa0a0', crop: '#a7b46f', soil: '#b48a9c', flax: '#c3b6d6' };
 
@@ -466,21 +541,9 @@ function paintLand(ctx, M, scene, seasonFor) {
   ctx.fillRect(0, HZ + 40, W, H - HZ - 40);
 
   var outsideTint = M.outsideTint ? rgb(M.outsideTint) : haze;
-  scene.parcels.forEach(function (p) {
-    var rand = prng(p.seed);
-    var season = seasonFor ? seasonFor(p.g[0], p.g[1]) : null;
-    var bc = rgb(season ? season.pal[p.cls] : M.classes[p.cls]);
-    if (season && M.seasonLight) bc = M.seasonLight[season.i] > 0 ? mix(bc, [255, 248, 230], M.seasonLight[season.i]) : mix(bc, [40, 34, 40], -M.seasonLight[season.i]);
-    // inside the swath a colour breaks into its own lighter and deeper notes, not the dawn echoes
-    var echo = season ? mix(bc, season.i === 2 ? [120, 60, 40] : [250, 236, 170], 0.3) : rgb(ECHO[p.cls]);
-    var f = season ? 0 : fog(M, p.z);
-    var outside = seasonFor && !season ? M.outside : 0;
-    var veil = Math.min(1, f);
-    var cx = (p.s[0][0] + p.s[2][0]) / 2, cy = (p.s[0][1] + p.s[2][1]) / 2;
-    polyPath(ctx, p.s);
-    ctx.fillStyle = css(mix(mix(lightAt(M, cx, cy, mix(bc, base, season ? 0.04 : 0.12), 0.7), haze, veil), outsideTint, outside));
-    ctx.fill();
-
+  // the marks of one parcel, drawn from its own seed: the same strokes whatever the light
+  function parcelMarks(p) {
+    var rand = prng(p.seed), marks = [];
     var area = Math.abs((p.s[2][0] - p.s[0][0]) * (p.s[3][1] - p.s[1][1]) - (p.s[3][0] - p.s[1][0]) * (p.s[2][1] - p.s[0][1])) / 2;
     var n = clamp(Math.round(area / 8), 5, 1100);
     var a = p.w[0], b = p.w[1], c = p.w[2], d = p.w[3];
@@ -500,28 +563,81 @@ function paintLand(ctx, M, scene, seasonFor) {
       var depth = Math.pow(z, 0.75);
       var len = (big ? 10 + r1 * 16 : 4 + r1 * 10) / depth;
       var w = Math.max(0.75, (big ? 3 + r2 * 3.5 : 1.4 + r2 * 2.2) / Math.pow(z, 0.66));
+      marks.push({ x: s0[0], y: s0[1], dx: dx, dy: dy, len: len, w: w, big: big, r1: r1, r3: r3, r4: r4, r5: r5 });
+    }
+    return marks;
+  }
+
+  // one parcel under one light (a season inside the swath, a veil outside it): a base wash, then
+  // its marks. Inside region r of the swath the wash is clipped to the region, and a mark that
+  // crosses one of its edges stops at the edge (cut along its own line, no canvas clip).
+  function paintParcel(p, marks, season, outside, r) {
+    var bc = rgb(season ? season.pal[p.cls] : M.classes[p.cls]);
+    if (season && M.seasonLight) bc = M.seasonLight[season.i] > 0 ? mix(bc, [255, 248, 230], M.seasonLight[season.i]) : mix(bc, [40, 34, 40], -M.seasonLight[season.i]);
+    // inside the swath a colour breaks into its own lighter and deeper notes, not the dawn echoes
+    var echo = season ? mix(bc, season.i === 2 ? [120, 60, 40] : [250, 236, 170], 0.3) : rgb(ECHO[p.cls]);
+    var f = season ? 0 : fog(M, p.z);
+    var veil = Math.min(1, f);
+    var cx = (p.s[0][0] + p.s[2][0]) / 2, cy = (p.s[0][1] + p.s[2][1]) / 2;
+    function draw(m) {
       var col = bc;
-      if (r3 < 0.24) col = mix(col, light, 0.2 + r4 * 0.28);
-      else if (r3 < 0.46) col = mix(col, shade, 0.14 + r4 * 0.22);
-      else if (r3 < 0.66) col = mix(col, echo, 0.35 + r4 * 0.35);
-      col = mix(col, r5 < 0.5 && !M.dusk ? [252, 246, 236] : [44, 46, 74], 0.03 + r1 * 0.07);
-      col = lightAt(M, s0[0], s0[1], col, 1);
+      if (m.r3 < 0.24) col = mix(col, light, 0.2 + m.r4 * 0.28);
+      else if (m.r3 < 0.46) col = mix(col, shade, 0.14 + m.r4 * 0.22);
+      else if (m.r3 < 0.66) col = mix(col, echo, 0.35 + m.r4 * 0.35);
+      col = mix(col, m.r5 < 0.5 && !M.dusk ? [252, 246, 236] : [44, 46, 74], 0.03 + m.r1 * 0.07);
+      col = lightAt(M, m.x, m.y, col, 1);
       col = mix(mix(col, haze, veil), outsideTint, outside);
-      stroke(ctx, s0[0], s0[1], dx, dy, len, w, css(col, big ? 0.32 + r4 * 0.3 : 0.55 + r4 * 0.4));
+      stroke(ctx, m.x, m.y, m.dx, m.dy, m.len, m.w, css(col, m.big ? 0.32 + m.r4 * 0.3 : 0.55 + m.r4 * 0.4));
+    }
+    var clipped = r !== undefined;
+    if (clipped) { ctx.save(); swath.clip(ctx, r); }
+    polyPath(ctx, p.s);
+    ctx.fillStyle = css(mix(mix(lightAt(M, cx, cy, mix(bc, base, season ? 0.04 : 0.12), 0.7), haze, veil), outsideTint, outside));
+    ctx.fill();
+    if (clipped) ctx.restore();
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      if (!clipped) { draw(m); continue; }
+      var where = swath.where(r, m.x, m.y, m.len * 0.55 + m.w * 0.5 + 1.5);
+      if (where === 1) draw(m);
+      else if (where === 2 && (m = swath.cut(r, m))) draw(m);
+    }
+  }
+
+  // satellite: each strip's season stops at the strip's edge, so a parcel (and the strokes that
+  // spill over its edges) lying across an edge is painted once per region it reaches
+  var swath = seasonFor ? swathRegions(scene) : null;
+  scene.parcels.forEach(function (p) {
+    var marks = parcelMarks(p);
+    if (!swath) { paintParcel(p, marks, null, 0); return; }
+    var span = swath.span(p);
+    for (var r = span[0]; r <= span[1]; r++) {
+      var season = r > 0 && r < 4 ? { i: r - 1, pal: M.seasons[r - 1] } : null;
+      paintParcel(p, marks, season, season ? 0 : M.outside, span[0] === span[1] ? undefined : r);
     }
   });
 
   // woodland floor: a dark, violet-tinged mass that thickens toward its heart, so the
-  // wood has no drawn edge (the trees break whatever edge is left)
+  // wood has no drawn edge (the trees break whatever edge is left); in the satellite light the
+  // veil outside the swath stops at the swath's edge
   scene.woods.forEach(function (wd) {
     var c0 = P(wd.c[0], wd.c[1]);
     var col = mix(mix(rgb(M.dark), shade, 0.32), haze, fog(M, wd.c[1]) * 0.9);
-    if (seasonFor && !seasonFor(wd.c[0], wd.c[1])) col = mix(col, outsideTint, M.outside * 0.8);
-    [[1.02, 0.3], [0.94, 0.42], [0.84, 0.62]].forEach(function (s) {
-      polyPath(ctx, wd.outline.map(function (q) { return [c0[0] + (q[0] - c0[0]) * s[0], c0[1] + (q[1] - c0[1]) * s[0]]; }));
-      ctx.fillStyle = css(col, s[1]);
-      ctx.fill();
+    var rings = [[1.02, 0.3], [0.94, 0.42], [0.84, 0.62]].map(function (s) {
+      return [wd.outline.map(function (q) { return [c0[0] + (q[0] - c0[0]) * s[0], c0[1] + (q[1] - c0[1]) * s[0]]; }), s[1]];
     });
+    var floor = function (c) { rings.forEach(function (g) { polyPath(ctx, g[0]); ctx.fillStyle = css(c, g[1]); ctx.fill(); }); };
+    if (!swath) { floor(col); return; }
+    var regs = rings[0][0].map(function (q) { return swath.region(q[0], q[1]); });
+    var lo = Math.min.apply(null, regs), hi = Math.max.apply(null, regs);
+    for (var r = lo; r <= hi; r++) {
+      var c = r > 0 && r < 4 ? col : mix(col, outsideTint, M.outside * 0.8);
+      if (lo === hi) { floor(c); break; }
+      ctx.save();
+      swath.clip(ctx, r);
+      floor(c);
+      ctx.restore();
+    }
   });
 }
 
@@ -818,7 +934,7 @@ function paint(ctx, k, mode, scene) {
   paintTrees(ctx, M, scene, seasonFor);
   paintMist(ctx, M, scene);
   paintExtras(ctx, M, scene, mode);
-  if (mode === 'satellite') pixelate(ctx, k, scene.tile);
+  if (mode === 'satellite') { try { pixelate(ctx, k, scene.tile); } catch (e) { /* readback blocked: keep the brushwork, skip the pixel tile */ } }
 }
 
 var api = { W: W, H: H, HZ: HZ, P: P, MODES: MODES, build: build, paint: paint, prng: prng, zShore: zShore,
