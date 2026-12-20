@@ -16,13 +16,16 @@ const SKIP = new Set(['head', 'script', 'style', 'code', 'pre', 'kbd', 'samp', '
 const isFrench = (lang) => /^fr(-|$)/i.test(lang);
 
 function fixText(text, counts) {
+  // The breakable space replaced is any run of HTML whitespace (spaces, tabs, line breaks), so a
+  // source line wrapped before the punctuation is fixed too. Not \s: it would also match the
+  // no-break spaces (U+00A0, U+202F) already in place.
   return text
-    // a space before ":" that ends a word group: followed by a space, the end of the text node, an entity, » or )
-    .replace(/ +:(?=\s|$|&|»|\))/g, () => { counts.colon++; return '&nbsp;:'; })
-    .replace(/ +([;!?])(?=\s|$|&|»|\)|[.;!?])/g, (_, p) => { counts.thin++; return `&#8239;${p}`; })
-    .replace(/« +/g, () => { counts.guillemets++; return '«&nbsp;'; })
-    .replace(/ +»/g, () => { counts.guillemets++; return '&nbsp;»'; })
-    .replace(/(\d) +%/g, (_, d) => { counts.percent++; return `${d}&#8239;%`; });
+    // spaces, tabs or a line break before ":" that ends a word group: followed by a space, the end of the text node, an entity, » or )
+    .replace(/[ \t\n\r\f]+:(?=\s|$|&|»|\))/g, () => { counts.colon++; return '&nbsp;:'; })
+    .replace(/[ \t\n\r\f]+([;!?])(?=\s|$|&|»|\)|[.;!?])/g, (_, p) => { counts.thin++; return `&#8239;${p}`; })
+    .replace(/«[ \t\n\r\f]+/g, () => { counts.guillemets++; return '«&nbsp;'; })
+    .replace(/[ \t\n\r\f]+»/g, () => { counts.guillemets++; return '&nbsp;»'; })
+    .replace(/(\d)[ \t\n\r\f]+%/g, (_, d) => { counts.percent++; return `${d}&#8239;%`; });
 }
 
 /**

@@ -101,6 +101,8 @@ h1 em::after { content: ''; position: absolute; z-index: -1; left: -.04em; right
 .hero-footnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 48px; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .tiny-cross { font-size: 18px; line-height: 1; font-weight: 400; color: var(--teal); }
 .separator { color: #9aa3ad; }
+/* a separator travels with the word after it, so no line ends on a lone slash */
+.footnote-item { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
 
 /* ---------- the painting ---------- */
 .map-panel { position: relative; min-width: 0; }
@@ -148,6 +150,8 @@ h1 em::after { content: ''; position: absolute; z-index: -1; left: -.04em; right
 .caption-symbol { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--haze); color: var(--vermilion); font-size: 22px; line-height: 1; box-shadow: inset 0 0 0 1px rgba(184, 64, 28, .18); }
 .map-caption strong { display: block; font-family: var(--serif); font-size: 21px; font-style: italic; font-weight: 400; line-height: 1.2; }
 .map-caption div > span { display: block; margin-top: 3px; font-size: 14.5px; color: var(--ink-2); }
+/* main.js gives the texts the height of the tallest light; shorter texts sit in its middle */
+.map-caption > div { display: flex; flex-direction: column; justify-content: center; }
 .caption-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; text-align: right; }
 .caption-number { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .map-bottomline { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; }
@@ -160,7 +164,7 @@ h1 em::after { content: ''; position: absolute; z-index: -1; left: -.04em; right
 [data-layer='satellite'] .chip { background: radial-gradient(circle at 64% 24%, #fbe7c2 0 3.4px, transparent 4.4px), linear-gradient(#9db8c8, #e9e5da 58%, #b3c5cc 58%, #a3c38a 76%); }
 [data-layer='agents'] .chip { background: radial-gradient(circle at 72% 54%, #e8481e 0 3.6px, transparent 4.6px), linear-gradient(#3f4769, #c7908a 58%, #6f6187 58%, #4f5676 76%); }
 [aria-pressed='true'] .chip { box-shadow: 0 0 0 2px rgba(255, 248, 240, .9); }
-.map-note { color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.map-note { margin-left: auto; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
 
 /* ---------- divider: a horizon of reflections ---------- */
 .section-divider { display: flex; align-items: center; gap: 22px; padding-block: 18px; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
@@ -256,9 +260,10 @@ h2 em { font-style: italic; color: var(--teal); }
 .contact-section { position: relative; isolation: isolate; overflow: hidden; color: #fbf4ea; background: linear-gradient(180deg, #20253e 0%, #272a47 52%, #3a3354 100%); }
 /* evening mist settles from the page into the dusk */
 .contact-section::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 92px; background: linear-gradient(180deg, #f1efea 0%, rgba(218, 210, 224, .92) 20%, rgba(156, 145, 176, .6) 52%, rgba(32, 37, 62, 0) 100%); pointer-events: none; }
-.contact-art { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; z-index: -1; pointer-events: none; }
+/* the painting keeps its 1440 × 250 proportions on wider screens, so its soft sky is never cropped */
+.contact-art { position: absolute; left: 0; right: 0; bottom: 0; height: max(250px, 17.36vw); z-index: -1; pointer-events: none; }
 .contact-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.contact-content { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding-block: clamp(80px, 9vw, 120px) 300px; }
+.contact-content { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding-block: clamp(80px, 9vw, 120px) max(300px, calc(17.36vw + 50px)); }
 .contact-section .eyebrow { margin-bottom: 22px; color: var(--peach); }
 .contact-section h2 { font-size: clamp(54px, 6.2vw, 92px); color: #fbf4ea; }
 .contact-section h2 em { color: var(--peach); }
@@ -353,6 +358,7 @@ h2 em { font-style: italic; color: var(--teal); }
   .layer-controls button { flex-direction: column; justify-content: center; gap: 5px; min-height: 66px; padding: 8px 4px; border-radius: 14px; font-size: 13px; text-align: center; line-height: 1.2; }
   .map-note { align-self: flex-end; }
   .map-caption { align-items: flex-start; }
+  .map-caption > div { justify-content: flex-start; }
   .caption-symbol { width: 34px; height: 34px; font-size: 19px; }
   .caption-hour { display: none; }
   .project-visual-heading { flex-wrap: wrap; }
@@ -368,6 +374,22 @@ h2 em { font-style: italic; color: var(--teal); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .glints i { opacity: .7; transform: none; }
+}
+
+@media print {
+  .skip-link, .layer-controls, .map-glints, .marker-ripple { display: none !important; }
+  /* light text on dark grounds: the grounds are not printed */
+  .button, .final-step, .final-step .step-number, .final-step > span:last-child,
+  .contact-section, .contact-section h2, .contact-section h2 em, .contact-section p:not(.eyebrow),
+  .contact-links a, .contact-links a span, .site-footer a { background: none; color: var(--ink); }
+  .final-step .step-number { border-color: var(--line-2); }
+  .contact-section .eyebrow { color: var(--vermilion-ink); }
+  .site-footer { color: var(--ink-2); }
+  .site-footer::before { display: none; }
+  /* blurred shadows can print as solid blocks: hairlines instead */
+  .button { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .map-canvas, .map-keys .map-key, .route-labels li, .project-visual, .workflow-step, .journal-entry { box-shadow: 0 0 0 1px var(--line-2); }
+  .map-panel, .project-visual, .timeline-item, .education-detail, .journal-entry, .contact-links { break-inside: avoid; }
 }
 
 /* ---------- painter: hero keys, insets & vignettes ---------- */

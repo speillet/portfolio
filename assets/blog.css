@@ -40,7 +40,7 @@
 
 /* ---------- layout and table of contents ---------- */
 .article-layout { display: grid; grid-template-columns: 240px minmax(0, var(--measure)); gap: clamp(48px, 6.6vw, 104px); align-items: start; padding-bottom: 40px; }
-.article-sidebar { position: sticky; top: 28px; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); overflow-y: auto; padding: 2px 10px 12px 2px; scrollbar-width: thin; }
+.article-sidebar { position: sticky; top: 28px; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); overflow-y: auto; margin-left: -5px; padding: 2px 10px 12px 7px; scrollbar-width: thin; }
 .article-toc-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .article-toc-title::before { content: ''; width: 24px; height: 10px; background: var(--ripple-s) no-repeat center; }
 .article-sidebar nav { display: grid; }
@@ -151,7 +151,8 @@
 .article-end a:hover { background-size: 100% 5px; background-color: transparent; }
 
 /* dusk on the water, then the night footer */
-.article-dusk { position: relative; height: 230px; margin-top: 40px; }
+/* the painting keeps its 1440 × 230 proportions on wider screens, so its soft sky is never cropped */
+.article-dusk { position: relative; height: max(230px, 15.97vw); margin-top: 40px; }
 .article-dusk svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* ---------- responsive ---------- */
@@ -229,17 +230,22 @@
   .article-heading { padding-block: 0 20px; }
   .article-heading h1 { font-size: 38pt; }
   .article-content { font-size: 11pt; line-height: 1.6; }
-  .article-content h2 { font-size: 24pt; break-after: avoid; }
+  .article-content h2 { font-size: 24pt; break-after: avoid; break-inside: avoid; }
   .article-content h2::before { display: none; }
-  .article-content h3 { break-after: avoid; }
+  .article-content h3 { break-after: avoid; break-inside: avoid; }
   .article-map, .article-note, tr { break-inside: avoid; }
-  .table-scroll { overflow: visible; }
+  .table-scroll { overflow: visible; break-inside: avoid; }
+  .library-table caption, .library-table thead { break-after: avoid; }
+  .article-map { box-shadow: 0 0 0 1px var(--line-2); }
+  .trust-path li::before { box-shadow: none; }
 }
 
 /* ---------- painter: hero keys, insets & vignettes ---------- */
 /* The heading painting is the homepage's journal cover (one cached file), fitted like the
    former inline SVG (xMaxYMid meet) and melting into the paper on every side. */
 .article-art > img { position: absolute; top: 50%; right: 0; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; transform: translateY(-50%);
-  -webkit-mask-image: radial-gradient(ellipse 52% 60% at 63% 52%, #000 50%, rgba(0, 0, 0, .5) 76%, transparent 100%);
-  mask-image: radial-gradient(ellipse 52% 60% at 63% 52%, #000 50%, rgba(0, 0, 0, .5) 76%, transparent 100%); }
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 82%, transparent), linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32%, #000 82%, transparent), linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect; }
 .article-dusk > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
