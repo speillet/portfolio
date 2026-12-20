@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3ec">
+    <meta name="description" content="Compte rendu P16 : intervenants, neuf bibliothèques ouvertes et cas d’usage en données tabulaires, graphes, explicabilité, segmentation et imagerie.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="P16 : les fondements d’une IA de confiance">
+    <meta property="og:description" content="Les interventions et cas d’usage de P16 : graphes de connaissances, agents, équité, préparation des données, explicabilité et contrôle du risque.">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="article:author" content="Stéphane Peillet">
+    <meta property="article:published_time" content="2026-12-19">
+    <title>P16 : les fondements d’une IA de confiance — Stéphane Peillet</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/blog.css">
+    <script src="../../assets/main.js" defer></script>
+  </head>
+  <body class="blog-page">
+    <a class="skip-link" href="#article">Aller au contenu</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="../../" aria-label="Stéphane Peillet, accueil">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M16 2v28M2 16h28M6 6l20 20M6 26 26 6"/><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="2"/></svg>
+        <span>Stéphane Peillet<span class="wordmark-subtitle">Ingénieur IA · IGN</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="../../#projects">Projets</a>
+        <a href="../../#journal" aria-current="location">Blog</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main class="wrap" id="article">
+      <article aria-labelledby="article-title">
+        <header class="article-heading" id="top">
+          <a class="article-back" href="../../#journal"><span aria-hidden="true">←</span> Retour au blog</a>
+          <p class="article-category">Retour de conférence / IA &amp; open source</p>
+          <h1 id="article-title">P16 : les fondements d’une IA de confiance</h1>
+          <p class="article-deck">Graphes de connaissances, données tabulaires, séries temporelles, explicabilité et incertitude : retour sur les présentations de P16, avec les cas d’usage, les outils et les intervenants.</p>
+          <div class="article-meta"><span>Par Stéphane Peillet</span><time datetime="2026-12-19">Publié le 19 décembre 2026</time><span>Environ 15 min de lecture</span></div>
+        </header>
+
+        <figure class="article-map">
+          <figcaption>De la préparation des données à la décision</figcaption>
+          <ol class="trust-path">
+            <li><strong>Préparer</strong><span>Structurer les données<br>skrub · Corese</span></li>
+            <li><strong>Apprendre</strong><span>Des modèles adaptés au problème<br>scikit-learn · tslearn · aeon · DeepInv</span></li>
+            <li><strong>Évaluer</strong><span>Mesurer l’incertitude et expliquer<br>MAPIE · Shapash · Xplique</span></li>
+            <li><strong>Décider</strong><span>Encadrer les usages<br>Validation · équité · supervision</span></li>
+          </ol>
+        </figure>
+
+        <details class="article-mobile-toc">
+          <summary>Dans cet article</summary>
+          <nav aria-label="Sommaire mobile">
+            <a href="#programme">P16 : contexte et organisation</a>
+            <a href="#bibliotheques">Les neuf bibliothèques</a>
+            <a href="#graphes">Corese et les graphes de connaissances</a>
+            <a href="#tabulaire">IA tabulaire et TabICL</a>
+            <a href="#agents">Probabl et les agents</a>
+            <a href="#terrain">ADLIN et l’hôpital</a>
+            <a href="#equite">Équité et biais</a>
+            <a href="#skrub">skrub et la préparation des données</a>
+            <a href="#series-temporelles">tslearn et aeon</a>
+            <a href="#explicabilite">Shapash et Xplique</a>
+            <a href="#incertitude">MAPIE et le contrôle du risque</a>
+            <a href="#deepinv">DeepInv et l’imagerie</a>
+            <a href="#retenir">Le passage à l’échelle européenne</a>
+            <a href="#references">Pour approfondir</a>
+          </nav>
+        </details>
+
+        <div class="article-layout">
+          <aside class="article-sidebar">
+            <p class="article-toc-title">Dans cet article</p>
+            <nav aria-label="Sommaire">
+              <a href="#programme">P16 : contexte et organisation</a>
+              <a href="#bibliotheques">Les neuf bibliothèques</a>
+              <a href="#graphes">Corese et les graphes de connaissances</a>
+              <a href="#tabulaire">IA tabulaire et TabICL</a>
+              <a href="#agents">Probabl et les agents</a>
+              <a href="#terrain">ADLIN et l’hôpital</a>
+              <a href="#equite">Équité et biais</a>
+              <a href="#skrub">skrub et la préparation des données</a>
+              <a href="#series-temporelles">tslearn et aeon</a>
+              <a href="#explicabilite">Shapash et Xplique</a>
+              <a href="#incertitude">MAPIE et le contrôle du risque</a>
+              <a href="#deepinv">DeepInv et l’imagerie</a>
+              <a href="#retenir">Le passage à l’échelle européenne</a>
+              <a href="#references">Pour approfondir</a>
+            </nav>
+          </aside>
+
+          <div class="article-content">
+            <p class="article-origin">Compte rendu fondé sur mes notes de présentation, complété par des références aux projets et aux intervenants identifiés.</p>
+
+            <section id="programme" aria-labelledby="programme-title">
+              <h2 id="programme-title">P16 : origine, équipe et organisation</h2>
+              <p class="article-speaker">Ouverture par <a href="https://fr.linkedin.com/in/fran%C3%A7ois-cuny-1145b9">François Cuny</a>, directeur général délégué à l’innovation, Inria.</p>
+              <p>Le <a href="https://p16.inria.fr/fr/">programme P16</a> met en œuvre la mesure 16 de la Stratégie nationale pour l’intelligence artificielle. Soutenu par France 2030, il développe un ensemble de logiciels ouverts et interopérables couvrant trois axes : représentation et interopérabilité des données, préparation des données, puis apprentissage et exécution des modèles.</p>
+
+              <h3>Un lancement public en septembre 2024</h3>
+              <p>La <a href="https://anr.fr/ProjetIA-23-RDIA-0001">fiche ANR</a> situe le début du projet en <strong>décembre 2023</strong>. Son <a href="https://www.inria.fr/sites/default/files/2024-09/CP_%20Lancement%20P16%20_%202024-09-16_0.pdf">lancement public a eu lieu le 12 septembre 2024</a>, au Campus Cyber. Le communiqué annonçait alors une enveloppe France 2030 de <strong>8 millions d’euros sur cinq ans</strong>. La fiche ANR consultée le 19 décembre 2026 précise une aide de 7,95 millions d’euros et une fin de projet prévue en <strong>décembre 2029</strong>.</p>
+
+              <h3>Un programme porté par Inria</h3>
+              <p>Inria, l’institut national de recherche en sciences et technologies du numérique, <a href="https://p16.inria.fr/fr/legal/">pilote P16 au sein de son Programme IA</a>, dans le cadre de l’Agence de programmes dans le numérique. P16 coordonne des travaux menés chez Inria et dans les équipes partenaires. La fiche ANR désigne Inria comme établissement coordinateur et l’Université de Haute-Alsace comme partenaire du consortium.</p>
+
+              <h3>Un collectif de 18 personnes</h3>
+              <p>Au 19 décembre 2026, la <a href="https://p16.inria.fr/fr/team/">page Équipe</a> présente <strong>18 personnes, dont 10 ingénieurs R&amp;D et deux directeurs scientifiques</strong>, Fabien Gandon et Gaël Varoquaux. Selma Souihel y figure comme directrice adjointe du Programme IA, et Laurent Patoux comme responsable opérationnel. Le collectif comprend aussi l’architecture logicielle, le transfert, la veille et la communication. Ce décompte porte sur l’équipe affichée ; les communautés contributrices des bibliothèques ont un périmètre plus large.</p>
+
+              <h3>Des rôles distincts pour Inria et Probabl</h3>
+              <p>Le <a href="https://p16.inria.fr/fr/approach/">volet académique intégré à Inria</a> identifie les bibliothèques, évalue leurs méthodes et accompagne leur pré-industrialisation. <strong>Probabl est une entreprise partenaire distincte</strong> : elle développe l’industrialisation, la maintenance et la diffusion des solutions auprès des entreprises. Son offre de produits et de services doit contribuer à financer la pérennité des communs après la phase de soutien public.</p>
+
+              <h3>Un soutien aux projets existants</h3>
+              <p>Les <a href="https://p16.inria.fr/fr/participate/">candidatures sont évaluées au fil de l’eau</a>. P16 recherche des bibliothèques suffisamment mûres, génériques et disposant déjà d’utilisateurs. Le soutien prend notamment la forme d’ingénieurs dédiés, recrutés chez Inria ou dans les équipes académiques porteuses, pour renforcer le code, l’intégration continue, la documentation et l’adoption. L’accompagnement s’appuie sur les équipes des projets et leurs communautés, dans un <a href="https://p16.inria.fr/fr/partners/">réseau de partenaires universitaires et industriels</a>.</p>
+
+              <h3>Maîtriser les dépendances et la maintenance</h3>
+              <p class="article-speaker">Intervention d’<a href="https://fr.linkedin.com/in/anuchika-stanislaus">Anuchika Stanislaus</a>, SGPI / France 2030.</p>
+              <p>L’accélération de l’IA modifie les dépendances entre modèles, données, outils et plateformes d’exécution. La présentation met l’accent sur la capacité à mesurer l’incertitude, adapter le contexte et signaler les situations problématiques. Une automatisation peu contrôlée peut propager les erreurs à l’échelle du système.</p>
+              <p>L’open source est présenté comme un levier d’indépendance technique et économique, de transparence, de maîtrise des données et de sécurité. La conformité et l’éthique restent des exigences de mise en œuvre. Cela suppose aussi de maintenir les outils et de relire les contributions, y compris celles réalisées avec l’aide de l’IA générative.</p>
+            </section>
+
+            <section id="bibliotheques" aria-labelledby="bibliotheques-title">
+              <h2 id="bibliotheques-title">Les neuf bibliothèques soutenues</h2>
+              <p>Le <a href="https://p16.inria.fr/fr/software/">catalogue public de P16</a> recense neuf bibliothèques en décembre 2026. Elles couvrent le cycle de la donnée, avec des outils spécialisés pour les séries temporelles, l’explicabilité et l’incertitude.</p>
+              <div class="table-scroll" role="region" aria-label="Bibliothèques et liens vers leur documentation, tableau défilable horizontalement" tabindex="0">
+                <table class="library-table">
+                  <caption>Les fonctions des neuf bibliothèques</caption>
+                  <thead><tr><th scope="col">Bibliothèque</th><th scope="col">Fonctions</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://scikit-learn.org/stable/">scikit-learn</a></th><td>Estimateurs, pipelines, sélection et validation des modèles.</td></tr>
+                    <tr><th scope="row"><a href="https://skrub-data.org/stable/">skrub</a></th><td>Encodage de tables hétérogènes et préparation multi-tables.</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/corese-stack/corese-core">Corese</a></th><td>RDF, SPARQL, validation SHACL et inférence RDFS/OWL RL.</td></tr>
+                    <tr><th scope="row"><a href="https://tslearn.readthedocs.io/en/stable/">tslearn</a></th><td>Distances, alignement et apprentissage sur séries temporelles.</td></tr>
+                    <tr><th scope="row"><a href="https://www.aeon-toolkit.org/en/stable/">aeon</a></th><td>Classification, prévision, segmentation et anomalies temporelles.</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/MAIF/shapash">Shapash</a></th><td>Exploration des attributions et rapports d’explicabilité.</td></tr>
+                    <tr><th scope="row"><a href="https://deel-ai.github.io/xplique/latest/">Xplique</a></th><td>Attributions, concepts et métriques d’explication.</td></tr>
+                    <tr><th scope="row"><a href="https://mapie.readthedocs.io/en/stable/">MAPIE</a></th><td>Prédiction conforme et contrôle de risque.</td></tr>
+                    <tr><th scope="row"><a href="https://deepinv.org/user_guide.html">DeepInv</a></th><td>Opérateurs physiques, régularisation et reconstruction.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="graphes" aria-labelledby="graphes-title">
+              <h2 id="graphes-title">Corese : retrouver, mémoriser et vérifier les connaissances</h2>
+              <p class="article-speaker">Intervention de <a href="https://fr.linkedin.com/in/fabiengandon">Fabien Gandon</a>, Corese / Wimmics.</p>
+              <p>Un graphe de connaissances décrit des entités et leurs relations. Associé à un LLM, il donne une structure aux informations que l’agent recherche, mémorise et interroge. Le <strong>GraphRAG</strong> utilise ces relations pour construire le contexte fourni au modèle, en complément des documents retrouvés.</p>
+              <p>Les travaux présentés suivent quatre fonctions :</p>
+              <ul>
+                <li><strong>Retrouver :</strong> comparer les approches de recherche dans les graphes. Une arène de comparaison doit aider à évaluer leurs résultats avec un protocole commun.</li>
+                <li><strong>Mémoriser :</strong> <a href="https://arxiv.org/abs/2612.26458">DORY</a> propose un thésaurus SKOS, un vocabulaire structuré des concepts de mémoire. Il aide à préciser les différentes formes de mémoire mobilisées par un agent.</li>
+                <li><strong>Interroger :</strong> <a href="https://github.com/Wimmics/gen2kgbot">Gen²KGBot</a> génère des requêtes SPARQL ; <a href="https://gen2kgbot.i3s.unice.fr/q2forge/">Q²Forge</a> produit des questions de compétence et leurs requêtes : les questions auxquelles le jeu de données doit permettre de répondre. <a href="https://github.com/Wimmics/t2s-metrics">T2S-Metrics</a> évalue les systèmes de traduction du texte vers SPARQL.</li>
+                <li><strong>Évaluer :</strong> <a href="https://github.com/Wimmics/graphseeder">GraphSeeder</a> extrait un sous-graphe pertinent avant une analyse ou la construction de représentations vectorielles (<em>embeddings</em>), plutôt que de traiter systématiquement tout le graphe.</li>
+              </ul>
+              <p>Le graphe peut aussi servir à décrire les étapes attendues avant l’appel d’un outil. Le bénéfice mis en avant est l’audit du parcours de l’agent : quelles connaissances a-t-il utilisées et quelles étapes a-t-il suivies ? La présentation souligne également un enjeu de reproductibilité : des résultats peuvent varier avec le GPU, même lorsque les paramètres restent identiques.</p>
+
+              <h3>Deux applications : contrôler une ontologie et extraire des faits</h3>
+              <p class="article-speaker">Présentation de <a href="https://fr.linkedin.com/in/remiceres">Rémi Cérès</a>, Inria / Corese.</p>
+              <p><a href="https://github.com/Wimmics/olivaw">Olivaw</a> automatise les contrôles pendant le développement d’une ontologie, c’est-à-dire la définition des concepts et de leurs relations. Il exécute les vérifications et produit un rapport pour repérer les problèmes du modèle, des données ou des requêtes. <a href="https://github.com/datalogism/Kastor">Kastor</a> part de textes pour extraire des faits et alimenter un graphe.</p>
+              <p>Dans les deux cas, <a href="https://github.com/corese-stack/corese-core">Corese</a> fournit les opérations de base : représenter les données en <strong>RDF</strong>, les interroger en <strong>SPARQL</strong>, vérifier des contraintes avec <strong>SHACL</strong> et raisonner avec <strong>RDFS / OWL RL</strong>. Ces fonctions sont accessibles par interface graphique, ligne de commande, API Java ou serveur.</p>
+            </section>
+
+            <section id="tabulaire" aria-labelledby="tabulaire-title">
+              <h2 id="tabulaire-title">IA tabulaire : comprendre les tables avant de décider</h2>
+              <p class="article-speaker">Intervention de <a href="https://fr.linkedin.com/in/gael-varoquaux-a8391411">Gaël Varoquaux</a>, Inria / SODA.</p>
+              <p>Les usages des tables dépassent la prédiction d’une classe ou d’une valeur. La <strong>prévision</strong> vise une valeur future ; l’<strong>imputation</strong> complète les données manquantes ; les <strong>données synthétiques</strong> reproduisent certaines caractéristiques d’un jeu de données. Comprendre le sens des colonnes et étudier l’effet d’une intervention, par le raisonnement causal, demandent aussi une validation adaptée.</p>
+              <p><a href="https://github.com/PriorLabs/TabPFN">TabPFN</a> et <a href="https://tabicl.readthedocs.io/en/latest/">TabICL</a> appliquent aux tables le principe des modèles préentraînés. Ils utilisent des exemples étiquetés pour prédire sur une nouvelle table : c’est l’<strong>apprentissage en contexte</strong>. TabICL reprend l’interface de <a href="https://scikit-learn.org/stable/">scikit-learn</a> et ouvre le code, les poids et le préentraînement.</p>
+              <p>La présentation aborde aussi les prédictions de <strong>quantiles</strong>, qui décrivent plusieurs niveaux de la distribution de la cible, des approximations rapides des contributions de variables de type SHAP et le <strong>fine-tuning</strong>, qui adapte le modèle à ses propres données. Les résultats face à des références comme LightGBM doivent être lus avec le protocole du benchmark : un rang ne suffit pas à déterminer si le modèle convient au problème traité.</p>
+              <p>Gaël Varoquaux rapproche enfin la progression des téléchargements de scikit-learn de l’essor des outils agentiques. Ces bibliothèques deviennent les instruments des agents ; la validité statistique des analyses reste le point à contrôler, notamment face aux fuites de données ou aux estimateurs mal réimplémentés.</p>
+            </section>
+
+            <section id="agents" aria-labelledby="agents-title">
+              <h2 id="agents-title">Probabl : donner aux agents un cadre de validation</h2>
+              <p class="article-speaker">Présentation de <a href="https://fr.linkedin.com/in/francoismero/fr">François Méro</a>, Probabl.</p>
+              <p>Les cas visés sont les données tabulaires des entreprises et des administrations : relations clients dans les CRM, gestion des activités dans les ERP, mesures issues de capteurs IoT. L’objectif est d’accélérer la modélisation prédictive tout en conservant une démarche empirique : <strong>comprendre, explorer, mesurer et valider</strong>.</p>
+              <p>L’API de scikit-learn fournit un cadre commun pour enchaîner préparation et estimation. L’agent doit choisir les bons outils et les utiliser correctement. Une fuite de données, par exemple l’utilisation d’une information future pour construire une prédiction, peut produire un bon score sans résultat exploitable.</p>
+              <p><a href="https://www.probabl.ai/skore/">Skore Tabular AI Platform</a> est présenté comme un <strong>harnais statistique</strong> : un environnement qui combine outils, compétences de science des données, contrôles déterministes et boucles « planifier, agir, vérifier ». MCP permet à l’agent d’appeler ces outils. La plateforme présentée prévoit différents fournisseurs de LLM, bibliothèques d’apprentissage et environnements de calcul, sur site ou dans le cloud.</p>
+              <p>Le gain attendu porte sur la vitesse d’exécution, mais l’acceptation d’un résultat dépend des vérifications effectuées. La confiance repose ici sur les expériences et les mesures qui accompagnent la prédiction.</p>
+            </section>
+
+            <section id="terrain" aria-labelledby="terrain-title">
+              <h2 id="terrain-title">ADLIN et Alliance Santé IA : éprouver les usages à l’hôpital</h2>
+              <p>Le cas <a href="https://www.adlin-science.com/news-publications/alliance-sante-ia">ADLIN / Alliance Santé IA</a> porte sur la transformation de données biologiques et hospitalières hétérogènes en informations exploitables. La gouvernance reste assurée par l’hôpital : il organise les accès et les usages des données.</p>
+              <p>Le déploiement est envisagé service par service, en vérifiant l’apport réel des outils. Le <a href="https://www.chu-montpellier.fr/fr/alliance-sante-ia">CHU de Montpellier</a> décrit une démarche de co-conception avec les professionnels, de formation et de dialogue social. L’intégration technique s’accompagne donc d’un travail sur les métiers et les responsabilités.</p>
+              <p>L’infrastructure fait partie du cas d’usage. Le CHU cite notamment Scaleway pour l’hébergement et le CINES avec Adastra, présenté comme un supercalculateur HDS, destiné aux données de santé. La souveraineté concerne ainsi les logiciels, l’environnement de calcul et la maîtrise des données.</p>
+            </section>
+
+            <section id="equite" aria-labelledby="equite-title">
+              <h2 id="equite-title">Équité : distinguer les effets et les critères</h2>
+              <p class="article-speaker">Intervention de <a href="https://fr.linkedin.com/in/charles-s%C3%A9journ%C3%A9-1a4719107">Charles Séjourné</a>, veille scientifique et technique P16.</p>
+              <p>En IA prédictive, un <strong>biais allocatif</strong> modifie l’accès à une ressource ou à une opportunité, comme un emploi ou un crédit. En IA générative, un <strong>biais de représentation</strong> peut produire ou renforcer un stéréotype. Un jeu de données équilibré ne suffit pas à garantir l’équité du système.</p>
+              <p>L’<strong>équité de groupe</strong> compare des populations définies par un attribut sensible. L’<strong>équité individuelle</strong> demande de traiter de manière similaire des personnes comparables ; il faut alors justifier la définition de cette similarité. La présentation se concentre sur trois critères de groupe en classification binaire :</p>
+              <ul>
+                <li><strong>Indépendance :</strong> les groupes reçoivent la même proportion de décisions positives, selon une logique de parité.</li>
+                <li><strong>Séparation :</strong> à résultat réel comparable, les taux de vrais et de faux positifs sont identiques. Dans un recrutement, on examine ainsi les erreurs commises entre groupes.</li>
+                <li><strong>Suffisance :</strong> à prédiction ou score égal, la fréquence du résultat réel est identique entre groupes, par exemple le risque observé pour un score de crédit.</li>
+              </ul>
+              <p>Ces objectifs peuvent être incompatibles sous certaines conditions, notamment lorsque les taux de base diffèrent. Les corrections interviennent avant l’apprentissage sur les données, pendant l’entraînement avec des contraintes, ou après sur les décisions et les seuils.</p>
+              <p>Pour les modèles génératifs, les usages et les parties concernées se multiplient : utilisateurs, producteurs de contenu et personnes représentées. Les biais peuvent aussi interagir entre agents. Modifier les poids ou l’alignement d’un modèle demande donc une évaluation adaptée au contexte, puis répétée dans le temps. L’article <a href="https://arxiv.org/abs/2503.05336">Toward an Evaluation Science for Generative AI Systems</a> prolonge cette approche et le rôle des institutions d’évaluation.</p>
+            </section>
+
+            <section id="skrub" aria-labelledby="skrub-title">
+              <h2 id="skrub-title">skrub : passer du dataframe au pipeline</h2>
+              <p class="article-speaker">Présentation de <a href="https://fr.linkedin.com/in/lisa-mcbride-816533262">Lisa McBride</a>, Inria / skrub.</p>
+              <p><a href="https://skrub-data.org/stable/">skrub</a> intervient aux différentes étapes de préparation des tables. <a href="https://skrub-data.org/stable/reference/generated/skrub.TableReport.html">TableReport</a> fournit d’abord un rapport sur le dataframe pour comprendre son contenu avant de choisir les transformations.</p>
+              <p>Les sélecteurs ciblent les colonnes, les transformeurs les préparent et les encodeurs les rendent utilisables par les modèles. Les exemples cités comprennent <strong>OneHotEncoder</strong> pour représenter les catégories, <strong>DatetimeEncoder</strong> pour les composantes d’une date, <strong>SessionEncoder</strong> pour regrouper des événements temporellement proches et <strong>LLMEncoder</strong> pour représenter du texte avec un modèle préentraîné.</p>
+              <p>Les <a href="https://skrub-data.org/stable/modules/data_ops/basics/what_are_data_ops.html">DataOps</a> décrivent un pipeline unifié qui conserve l’état appris et permet de régler les transformations avec le modèle. Leur graphe rend les étapes et leurs dépendances visibles. Le protocole doit préserver la séparation entre apprentissage et évaluation pour éviter les fuites de données.</p>
+              <p>L’intégration de TabICL permet de prolonger directement la préparation par une prédiction. Les rapports exportables en Markdown peuvent aussi être transmis à un agent pour lui donner une description structurée des données.</p>
+            </section>
+
+            <section id="series-temporelles" aria-labelledby="series-title">
+              <h2 id="series-title">tslearn et aeon : apprendre sur des séries temporelles</h2>
+              <h3>tslearn : comparer des formes dans le temps</h3>
+              <p class="article-speaker">Présentation de <a href="https://fr.linkedin.com/in/romain-tavenard-050006164">Romain Tavenard</a>, Université Rennes 2 / IRISA.</p>
+              <p><a href="https://tslearn.readthedocs.io/en/stable/">tslearn</a> reprend une interface proche de scikit-learn pour traiter des séries temporelles, éventuellement multivariées ou de longueurs différentes. La bibliothèque couvre la préparation, les distances, le calcul de séries représentatives et des tâches de clustering, classification ou régression.</p>
+              <p>Comparer deux courbes point par point pénalise leurs décalages. Le <strong>Dynamic Time Warping</strong> cherche un alignement temporel pour rapprocher des motifs semblables survenus à des instants différents. Cela aide, par exemple, à regrouper des séries de formes voisines. Le choix reste lié au problème : un décalage peut lui-même porter une information utile.</p>
+
+              <h3>aeon : réunir les méthodes dans un cadre commun</h3>
+              <p class="article-speaker">Présentation d’<a href="https://fr.linkedin.com/in/ali-el-hadi-ismail-fawaz">Ali El Hadi Ismail Fawaz</a>, Université de Haute-Alsace / IRIMAS.</p>
+              <p><a href="https://www.aeon-toolkit.org/en/stable/">aeon</a> répond à la dispersion des implémentations, des formats et des protocoles d’évaluation. Son API commune couvre classification, régression, clustering, prévision, détection d’anomalies et segmentation. Elle facilite la comparaison des algorithmes et la reproduction des expériences.</p>
+              <p>L’ordre des observations, les différents canaux, les longueurs et les fréquences d’échantillonnage imposent des contraintes propres aux séries. Leur prise en charge dépend de l’estimateur. La présentation souligne également les méthodes de deep learning et l’accélération de calculs avec Numba, qui compile certaines opérations à l’exécution.</p>
+            </section>
+
+            <section id="explicabilite" aria-labelledby="explicabilite-title">
+              <h2 id="explicabilite-title">Explicabilité : explorer les décisions et examiner les modèles</h2>
+              <h3>Shapash : une application pour discuter les prédictions</h3>
+              <p class="article-speaker">Présentation Shapash × MAIF.</p>
+              <p><a href="https://github.com/MAIF/shapash">Shapash</a> est né d’un besoin industriel de la MAIF : rendre les modèles compréhensibles et partager leur analyse. Sa webapp permet d’explorer les variables, de comparer des observations et d’examiner les contributions associées à une prédiction. Les rapports exportés servent à l’audit, à la documentation et aux échanges avec les équipes métier.</p>
+              <p>Le cas d’usage consiste à partir d’une prédiction, retrouver les variables qui l’influencent, puis comparer ce comportement à celui d’autres observations. Une vue globale aide à comprendre les tendances du modèle ; une vue locale explique un cas particulier. <strong>SHAP</strong> attribue des contributions aux variables ; <strong>LIME</strong> approxime le comportement du modèle autour de l’observation analysée.</p>
+              <p>Le volet <a href="https://shapash.readthedocs.io/en/latest/tutorials/nlp/overview.html">Shapash NLP</a> étend l’exploration au texte, avec des modèles d’encodage ou de génération évoqués dans la présentation. Les méthodes citées incluent SHAP, LIME et Integrated Gradients (via Captum) pour repérer les éléments qui influencent une sortie. Les nouveaux cas évoqués étendent cette logique : examiner les informations mobilisées par un RAG, expliquer une prédiction temporelle ou repérer les zones influentes d’une image.</p>
+
+              <h3>Xplique : passer de la carte de chaleur à l’évaluation</h3>
+              <p class="article-speaker">Intervention d’<a href="https://fr.linkedin.com/in/agustin-martin-picard-923233194">Agustin Martin Picard</a>, IRT Saint Exupéry / DEEL.</p>
+              <p><a href="https://deel-ai.github.io/xplique/latest/">Xplique</a> s’intéresse notamment aux modèles qui traitent des données de grande dimension. Un bon score sur le jeu de test, par exemple la <strong>mAP</strong> (<em>mean Average Precision</em>), qui résume la qualité de détection, ne garantit pas une détection fiable dans de nouvelles conditions.</p>
+              <p>Les cartes de chaleur indiquent les zones de l’entrée qui influencent la prédiction. L’analyse cherche aussi à identifier les concepts appris par le modèle. La présentation insiste sur l’ajout de <strong>métriques d’explication</strong> pour comparer ces résultats et suivre le comportement du modèle, au-delà d’une lecture visuelle.</p>
+              <p>Les deux approches sont complémentaires : Shapash facilite l’exploration et le partage ; Xplique fournit des méthodes pour examiner et évaluer les explications. Une contribution de variable ou une carte de chaleur reste une analyse du modèle, pas une preuve de causalité ni une garantie de robustesse.</p>
+            </section>
+
+            <section id="incertitude" aria-labelledby="incertitude-title">
+              <h2 id="incertitude-title">MAPIE : encadrer l’incertitude et le risque</h2>
+              <p><a href="https://mapie.readthedocs.io/en/stable/">MAPIE</a> met en œuvre la <strong>prédiction conforme</strong>. Des données de calibration, séparées de l’entraînement, servent à construire un intervalle en régression ou un ensemble de classes en classification. La prédiction est ainsi accompagnée d’une marge plutôt que réduite à une seule valeur.</p>
+              <p>Une couverture cible de 90 % concerne la fréquence de couverture des nouvelles observations, sous les hypothèses statistiques de la méthode. Elle ne donne pas une probabilité de réussite propre à chaque cas. Le <a href="https://mapie.readthedocs.io/en/stable/content/risk-control/">Conformal Risk Control et Learn Then Test (LTT)</a> permettent aussi de choisir un réglage en fonction d’un risque défini par l’usage.</p>
+
+              <h3>En segmentation : contrôler les éléments manqués</h3>
+              <p>Le cas présenté part d’une segmentation produite par un <strong>U-Net</strong>, un réseau qui attribue une classe aux pixels d’une image. LTT sert ensuite à sélectionner un réglage respectant un niveau de risque, par exemple lié aux <strong>faux négatifs</strong> : les éléments d’intérêt que le modèle n’a pas détectés. Le contrôle porte sur le risque choisi et calibré, plutôt que sur un score global de segmentation.</p>
+
+              <h3>Avec un agent : décider quand passer la main</h3>
+              <p>Le même principe est envisagé pour les décisions d’un agent : calibrer une règle qui distingue les situations où il peut agir de celles qui demandent une validation humaine. Il faut définir une erreur observable, tester la règle sur des données représentatives et prévoir le passage de relais. Une simple déclaration de confiance du LLM ne remplit pas ce rôle.</p>
+            </section>
+
+            <section id="deepinv" aria-labelledby="deepinv-title">
+              <h2 id="deepinv-title">DeepInv : retrouver une image à partir d’une mesure dégradée</h2>
+              <p class="article-speaker">Présentation de <a href="https://fr.linkedin.com/in/paul-bernard-">Paul Bernard</a> et <a href="https://fr.linkedin.com/in/julian-tachella">Julián Tachella</a>, DeepInv.</p>
+              <p><a href="https://deepinv.org/index.html">DeepInv / DeepInverse</a> traite les <strong>problèmes inverses</strong>. Le modèle physique décrit comment une scène produit une mesure : <code>y = physics(x)</code>, à laquelle peut s’ajouter du bruit. L’objectif est de retrouver le signal <var>x</var> à partir de la mesure <var>y</var>.</p>
+              <p>Le cas des images satellites illustre le besoin : restaurer une image dégradée ou bruitée en tenant compte de son acquisition. On ajoute un <strong>prior</strong>, une connaissance préalable sur les images plausibles, pour guider la reconstruction lorsque les mesures ne suffisent pas à déterminer une solution unique.</p>
+              <p>Il faut ensuite vérifier la fidélité aux mesures et aux détails réels : une image plus nette n’est pas nécessairement plus juste. Les travaux ont aussi un prolongement entrepreneurial avec <a href="https://www.linkedin.com/posts/julian-tachella_announcing-blur-labs-httpsblurlabsai-activity-7349474223431544833-6cC0">Blur Labs</a>, cofondée par des créateurs de DeepInv.</p>
+            </section>
+
+            <section id="retenir" aria-labelledby="retenir-title">
+              <h2 id="retenir-title">Vers une infrastructure européenne</h2>
+              <p><a href="https://aifactory-france.eu/">AI Factory France, ou AI2F</a>, est présenté comme un guichet commun pour les données, le calcul haute performance, les outils et les modèles. <a href="https://fluid.ai4eosc.eu/">FLUID-AI4EOSC</a> vise à rendre données et modèles plus accessibles et plus faciles à mobiliser ensemble pour la recherche. Ces initiatives prolongent le travail des bibliothèques par les moyens nécessaires à leur utilisation.</p>
+            </section>
+
+            <section class="article-references" id="references" aria-labelledby="references-title">
+              <h2 id="references-title">Pour approfondir</h2>
+              <ul>
+                <li><a href="https://www.probabl.ai/the-state-of-tabular-ai-report/">The State of Tabular AI Report 2026</a>, publié par Probabl.</li>
+                <li><a href="https://fairmlbook.org/classification.html">Fairness and Machine Learning</a>, sur les critères d’équité.</li>
+                <li><a href="https://arxiv.org/abs/2503.05336">Toward an Evaluation Science for Generative AI Systems</a>, sur l’évaluation en contexte.</li>
+              </ul>
+            </section>
+
+            <nav class="article-end" aria-label="Navigation de fin d’article"><a href="../../#journal">Retour au blog</a><a href="#top">Revenir en haut <span aria-hidden="true">↑</span></a></nav>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer wrap"><span>© <span id="year">2026</span> Stéphane Peillet</span><span>IA, géographie et données.</span><a href="../../">Accueil</a></footer>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Stéphane Peillet — Portfolio
 
-An English-language portfolio about AI, computer vision, remote sensing, and geographic data. Based on the supplied professional profile, with an original illustrated map and a small interactive layer selector.
+An English-language portfolio about AI, computer vision, remote sensing, and geographic data, with French-language blog articles. Based on the supplied professional profile, with an original illustrated map and a small interactive layer selector.
 
 ## Local preview
 
@@ -16,7 +16,9 @@ Open <http://127.0.0.1:4173>. After editing the source files, run `npm run build
 ## Editing
 
 - `index.html`: content, links, and the illustrative SVG map.
+- `blog/p16-ia-confiance/index.html`: French conference article about P16 and trustworthy AI, with references to the projects discussed.
 - `assets/styles.css`: colours, typography, and responsive layouts.
+- `assets/blog.css`: article typography, table of contents, and reading layouts.
 - `assets/main.js`: accessible map perspective controls.
 - `assets/favicon.svg`: compass favicon.
 - `scripts/build.mjs`: copies only the website into `dist/` for deployment.

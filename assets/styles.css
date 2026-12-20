@@ -143,6 +143,15 @@ h2 em { color: #66805b; }
 .education-detail .education-degree { font-size: 13px; color: var(--ink); }
 .education-mark { margin-left: auto; font-size: 24px; color: #7b8c6b; }
 
+.journal-section { display: grid; grid-template-columns: 1fr 1.3fr; gap: 80px; border-top: 1px solid var(--line); }
+.journal-intro { color: var(--muted); font-size: 14px; margin-top: 20px; max-width: 280px; }
+.journal-entry { border-left: 2px solid #a6b69b; padding-left: 30px; }
+.journal-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 11px; color: var(--muted); }
+.journal-entry h3 { font-family: var(--serif); font-size: clamp(30px, 3.2vw, 42px); font-weight: 400; line-height: 1.15; margin-block: 18px; letter-spacing: -.02em; }
+.journal-entry h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.journal-entry > p { font-size: 14px; color: var(--muted); max-width: 540px; }
+.journal-entry > .text-link { margin-top: 22px; }
+
 .contact-section { background: #284736; color: #f2f1e7; }
 .contact-content { padding-block: 64px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
 .contact-section .eyebrow { color: #b6c5a7; font-size: 9px; margin-bottom: 20px; }
@@ -174,7 +183,7 @@ h2 em { color: #66805b; }
   .project-visual { padding: 22px; }
   .workflow { padding-inline: 0; }
   .workflow-step { font-size: 10px; padding-inline: 12px; gap: 10px; }
-  .experience-layout, .education-section { gap: 50px; }
+  .experience-layout, .education-section, .journal-section { gap: 50px; }
   .education-detail { gap: 18px; flex-wrap: wrap; }
   .education-date { flex-basis: 100%; }
   .education-detail > div { flex: 1; }
@@ -215,7 +224,8 @@ h2 em { color: #66805b; }
   .project-copy .project-lead { font-size: 18px; max-width: 340px; }
   .project-copy p { font-size: 14px; }
   .tags li { font-size: 10px; }
-  .experience-layout, .education-section { grid-template-columns: 1fr; gap: 36px; }
+  .experience-layout, .education-section, .journal-section { grid-template-columns: 1fr; gap: 36px; }
+  .journal-entry { padding-left: 22px; }
   .experience-layout .section-intro { margin-top: 20px; }
   .timeline { margin-left: 4px; }
   .timeline h3 { font-size: 23px; }
