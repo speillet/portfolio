@@ -155,4 +155,4 @@ node scripts/social-cards.mjs
 npm run build
 ```
 
-Après une modification de titre, régénérer la carte concernée avant la construction. Une modification des polices ou des styles utilisés par les cartes demande aussi leur régénération. Après une modification de texte courant, relancer uniquement le build. Versionner les modifications des sources et des images générées, puis laisser le workflow publier `dist/`.
+Après une modification de titre, régénérer la carte concernée avant la construction. Si la fonction de l’auteur change, mettre à jour les en-têtes HTML, la présentation sur l’accueil et `JOB_TITLE` dans `scripts/seo.mjs`, puis régénérer toutes les cartes. Une modification des polices ou des styles utilisés par les cartes demande aussi leur régénération. Après une modification de texte courant, relancer uniquement le build. Versionner les modifications des sources et des images générées, puis laisser le workflow publier `dist/`.

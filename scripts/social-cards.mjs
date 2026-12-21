@@ -1,6 +1,6 @@
 // Renders the social cards (Open Graph / Twitter images, 1200×630 PNG) in the site's look, with
 // headless Chrome driven through the DevTools protocol (no dependencies).
-// Dev helper, not part of the build: run it by hand when a page title or a painted vignette changes.
+// Run by hand when a page title, the author byline or a painted vignette changes.
 //   node scripts/social-cards.mjs            every page: home + blog/*/index.html
 //   node scripts/social-cards.mjs home       only some cards (by name: home, p16-ia-confiance…)
 // Writes assets/social/<name>.png; the build adds the og:image tags for each card it finds.
@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { between, escapeAttr, escapeHtml, innerHtml, readHead, textContent } from './lib/html.mjs';
-import { AUTHOR, CARD_BYLINE, CARD_DIR, cardSlug, isHome, langKey, siteUrl } from './seo.mjs';
+import { AUTHOR, CARD_DIR, JOB_TITLE, cardSlug, isHome, langKey, siteUrl } from './seo.mjs';
 import { frenchTypography } from './typo-fr.mjs';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -133,7 +133,7 @@ function cardDocument(card, css) {
   <div class="copy">
     ${card.eyebrow ? `<p class="eyebrow">${escapeHtml(card.eyebrow)}</p>` : ''}
     <h1>${card.title}</h1>
-    <div class="byline">${card.mark}<p><strong>${escapeHtml(AUTHOR)}</strong><span class="dot">·</span>${escapeHtml(CARD_BYLINE[card.lang])}<span class="url">${escapeHtml(siteLabel)}</span></p></div>
+    <div class="byline">${card.mark}<p><strong>${escapeHtml(AUTHOR)}</strong><span class="dot">·</span>${escapeHtml(JOB_TITLE)}<span class="url">${escapeHtml(siteLabel)}</span></p></div>
   </div>
 </body>
 </html>`;

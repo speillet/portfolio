@@ -12,14 +12,13 @@ export const SITE_NAME = 'Stéphane Peillet';
 export const FEED_PATH = 'feed.xml';
 export const FEED_TITLE = 'Stéphane Peillet — Field notes';
 export const FEED_SUBTITLE = 'Ideas, tools, and questions from the world of AI.';
-export const EMPLOYER = { '@type': 'Organization', name: 'IGN', url: 'https://www.ign.fr' };
+export const JOB_TITLE = 'R&D Engineer';
 
 // Social cards (rendered by hand with scripts/social-cards.mjs, picked up by the build when present).
 export const CARD_DIR = 'assets/social/';
-export const CARD_BYLINE = { en: 'AI engineer, IGN', fr: 'Ingénieur IA, IGN' };
 const CARD_ALT = {
-  en: (title) => `${title} — ${AUTHOR}, AI engineer at IGN, beside a painted sunrise over misty water`,
-  fr: (title) => `${title} — ${AUTHOR}, ingénieur IA à l’IGN, à côté d’un lever de soleil peint sur une eau brumeuse`,
+  en: (title) => `${title} — ${AUTHOR}, ${JOB_TITLE}, beside a painted sunrise over misty water`,
+  fr: (title) => `${title} — ${AUTHOR}, ${JOB_TITLE}, à côté d’un lever de soleil peint sur une eau brumeuse`,
 };
 export const langKey = (lang) => (/^fr(-|$)/i.test(lang ?? '') ? 'fr' : 'en');
 
@@ -85,7 +84,7 @@ function jsonLd(rel, head, { site, url, image, profiles }) {
     return {
       '@context': 'https://schema.org',
       '@graph': [
-        { ...person, jobTitle: 'AI engineer', worksFor: EMPLOYER, sameAs: profiles.length ? profiles : undefined },
+        { ...person, jobTitle: JOB_TITLE, sameAs: profiles.length ? profiles : undefined },
         { '@type': 'WebSite', '@id': `${site}#website`, name: SITE_NAME, url: site, inLanguage: head.lang || 'en', author: { '@id': person['@id'] } },
       ],
     };
