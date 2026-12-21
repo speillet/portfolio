@@ -1,4 +1,4 @@
-# Portofolio / Blog perso
+# Portfolio / Blog perso
 
 > La liberté est la seule charge qui redresse le dos.  
 >
