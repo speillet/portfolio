@@ -254,6 +254,9 @@ h2 em { font-style: italic; color: var(--teal); }
 .certification-list { margin: 18px 0 22px; padding: 0; list-style: none; }
 .certification-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 18px; padding-block: 14px; border-top: 1px solid var(--line); }
 .certification-list h4 { margin: 0; font-size: 16px; font-weight: 550; line-height: 1.45; }
+/* each title links to its certificate: the arrow shows it at rest, and the padding makes the whole row the target */
+.certification-list a { display: block; margin-block: -14px; padding-block: 14px; }
+.certification-list a::after { content: '\00a0 ↗'; content: '\00a0 ↗' / ''; color: var(--teal); }
 .certification-list a:is(:hover, :focus-visible) { color: var(--vermilion-ink); text-decoration: underline; text-underline-offset: 3px; }
 .certification-list p { color: var(--ink-2); font-size: 14px; }
 
