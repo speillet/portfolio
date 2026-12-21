@@ -38,10 +38,10 @@ Les sources restent inchangées. Le journal de construction indique les transfor
 [`scripts/seo.mjs`](../scripts/seo.mjs) lit `SITE_URL`. Sa valeur par défaut est :
 
 ```text
-https://speillet.github.io/steblog/
+https://speillet.github.io/portfolio/
 ```
 
-Cette base sert aux URL canoniques, aux images de partage, aux données structurées, au flux, au sitemap et au préfixe de la 404. Elle doit inclure le chemin du site, par exemple `/steblog/` sur GitHub Pages. Le script accepte HTTP ou HTTPS, ajoute le `/` final et retire paramètres et fragment.
+Cette base sert aux URL canoniques, aux images de partage, aux données structurées, au flux, au sitemap et au préfixe de la 404. Elle doit inclure le chemin du site, par exemple `/portfolio/` sur GitHub Pages. Le script accepte HTTP ou HTTPS, ajoute le `/` final et retire paramètres et fragment.
 
 Pour l’aperçu local :
 
@@ -85,13 +85,13 @@ Les articles reconnus suivent exactement `blog/<slug>/index.html`. Sans date de 
 
 Une date simple devient midi UTC dans Atom. La date de modification de l’accueil dans le sitemap est déduite des dates des articles. Le sous-titre du flux reprend `.journal-intro` de l’accueil.
 
-Le dépôt ne génère pas de `robots.txt` : son déploiement par défaut est situé sous le chemin `/steblog/`, alors que ce fichier se place à la racine du domaine.
+Le dépôt ne génère pas de `robots.txt` : son déploiement par défaut est situé sous le chemin `/portfolio/`, alors que ce fichier se place à la racine du domaine.
 
 ## Page 404
 
 [`404.html`](../404.html) porte `noindex`. Sa vignette est vide dans la source : le build y copie le fragment `vignette:journal` de l’accueil. Il ajoute également `<base href="…">` avec le chemin de `SITE_URL`, pour que les ressources et les liens fonctionnent lorsque GitHub Pages affiche cette page à une adresse inconnue.
 
-Après une construction avec l’URL locale, ouvrir `http://127.0.0.1:4173/404.html` pour vérifier son rendu. Le serveur Python ne substitue pas cette page à ses propres erreurs 404. Avec la configuration publique par défaut, sa base serait `/steblog/`, qui ne correspond pas à la racine du serveur local.
+Après une construction avec l’URL locale, ouvrir `http://127.0.0.1:4173/404.html` pour vérifier son rendu. Le serveur Python ne substitue pas cette page à ses propres erreurs 404. Avec la configuration publique par défaut, sa base serait `/portfolio/`, qui ne correspond pas à la racine du serveur local.
 
 Conserver les marqueurs `vignette:journal` dans l’accueil et dans la 404. Leur absence produit un avertissement de construction.
 

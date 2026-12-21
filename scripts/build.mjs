@@ -4,7 +4,7 @@
 //   2. 404.html: the painted sunrise of index.html, and <base href> for any URL depth
 //   3. head tags for sharing and search, and JSON-LD (scripts/seo.mjs)
 //   4. feed.xml (Atom) and sitemap.xml
-// Absolute URLs use SITE_URL (default: https://speillet.github.io/steblog/).
+// Absolute URLs use SITE_URL (default: https://speillet.github.io/portfolio/).
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { between, replaceBetween } from './lib/html.mjs';
 import {

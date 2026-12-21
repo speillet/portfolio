@@ -6,7 +6,7 @@ import {
   escapeAttr, escapeXml, hasLink, innerHtml, insertBeforeHeadEnd, readHead, textContent,
 } from './lib/html.mjs';
 
-export const DEFAULT_SITE_URL = 'https://speillet.github.io/steblog/';
+export const DEFAULT_SITE_URL = 'https://speillet.github.io/portfolio/';
 export const AUTHOR = 'Stéphane Peillet';
 export const SITE_NAME = 'Stéphane Peillet';
 export const FEED_PATH = 'feed.xml';
