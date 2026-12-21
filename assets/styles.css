@@ -213,8 +213,10 @@ h2 em { font-style: italic; color: var(--teal); }
 .experience-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(48px, 7vw, 112px); }
 .employers { margin-top: clamp(36px, 4vw, 56px); }
 .employers h3 { margin-bottom: 16px; font: 400 clamp(27px, 2.3vw, 34px)/1.2 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
-.employers a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; border-top: 1px solid var(--line); font: 450 22px/1.2 var(--serif); }
+.employers ul { margin: 0; padding: 0; list-style: none; }
+.employers a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; border-top: 1px solid var(--line); font: 450 22px/1.2 var(--serif); transition: color .25s; }
 .employers small { display: block; margin-top: 5px; color: var(--ink-2); font: 500 14px/1.45 var(--sans); text-wrap: balance; }
+/* the arrow points across to the timeline in two columns, and down once the columns stack */
 .employers [aria-hidden] { font: 500 19px/1 var(--sans); color: var(--teal); transform: rotate(-90deg); }
 .employers a:is(:hover, :focus-visible) { color: var(--vermilion-ink); }
 .timeline { position: relative; padding-left: 40px; }
@@ -224,15 +226,17 @@ h2 em { font-style: italic; color: var(--teal); }
 .timeline-item:last-child { padding-bottom: 0; }
 .timeline-item::before { content: ''; position: absolute; left: -40px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #f6eadf; box-shadow: inset 0 0 0 2px #a7a1c0; }
 .timeline-item + .timeline-item::before { top: 30px; }
-.timeline:not(:has(:target)) .timeline-item:first-child::before, .timeline-item:target::before { background: var(--sun); box-shadow: 0 0 0 6px rgba(232, 87, 42, .17); }
-.timeline-date { margin-bottom: 10px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
-.timeline-item[id] .timeline-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+/* the sun marks the current role and stays there; an entry reached from the index gets a vermilion ring */
+.timeline-item:first-child::before { background: var(--sun); box-shadow: 0 0 0 6px rgba(232, 87, 42, .17); }
+.timeline-item:target::before { box-shadow: inset 0 0 0 2px var(--vermilion), 0 0 0 6px rgba(232, 87, 42, .17); }
+.timeline-item:first-child:target::before { box-shadow: inset 0 0 0 2px var(--cream), 0 0 0 6px rgba(232, 87, 42, .17); }
+.timeline-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 10px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 .timeline-organisation { color: var(--teal); font-size: 15px; letter-spacing: 0; }
 .timeline-item:target .timeline-organisation { color: var(--vermilion-ink); }
 .timeline h3 { font-family: var(--serif); font-size: 31px; font-weight: 400; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
-.timeline h4 { margin: 20px 0 0; color: var(--teal); font-size: 14px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
+.timeline h4 { margin: 20px 0 0; color: var(--teal); font-size: 14px; font-weight: 600; line-height: 1.5; word-spacing: .16em; text-wrap: balance; }
 .timeline p { margin-top: 8px; font-family: var(--serif); font-size: 18.5px; line-height: 1.55; color: var(--ink-2); }
-.timeline p a { color: var(--teal); text-decoration: underline; text-underline-offset: .15em; }
+.timeline p a { color: var(--teal); text-decoration: underline; text-underline-offset: .15em; transition: color .25s; }
 .timeline p a:is(:hover, :focus-visible) { color: var(--vermilion-ink); }
 
 /* education closes the experience thread: it sits just under the haze instead of floating in open mist */
@@ -250,12 +254,12 @@ h2 em { font-style: italic; color: var(--teal); }
 .education-topics li + li { margin-top: 10px; }
 .education-topics strong { color: var(--ink); font-weight: 600; }
 .education-certifications { padding-top: 16px; }
-.education-certifications h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.2; }
+.education-certifications h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
 .certification-list { margin: 18px 0 22px; padding: 0; list-style: none; }
 .certification-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 18px; padding-block: 14px; border-top: 1px solid var(--line); }
-.certification-list h4 { margin: 0; font-size: 16px; font-weight: 550; line-height: 1.45; }
+.certification-list h4 { margin: 0; font-size: 16px; font-weight: 550; line-height: 1.45; text-wrap: balance; }
 /* each title links to its certificate: the arrow shows it at rest, and the padding makes the whole row the target */
-.certification-list a { display: block; margin-block: -14px; padding-block: 14px; }
+.certification-list a { display: block; margin-block: -14px; padding-block: 14px; transition: color .25s; }
 .certification-list a::after { content: '\00a0 ↗'; content: '\00a0 ↗' / ''; color: var(--teal); }
 .certification-list a:is(:hover, :focus-visible) { color: var(--vermilion-ink); text-decoration: underline; text-underline-offset: 3px; }
 .certification-list p { color: var(--ink-2); font-size: 14px; }
@@ -307,6 +311,13 @@ h2 em { font-style: italic; color: var(--teal); }
 
 /* ---------- responsive ---------- */
 @media (min-width: 1600px) { .hero { padding-block: 84px 100px; } }
+/* in two columns the section heading follows the reader down a long right column; the index of employers only when the window can hold it */
+@media (min-width: 901px) {
+  .education-section .section-heading { position: sticky; top: 24px; }
+}
+@media (min-width: 901px) and (min-height: 780px) {
+  .experience-layout .section-heading { position: sticky; top: 24px; align-self: start; }
+}
 
 @media (max-width: 1100px) {
   .hero { gap: 40px; }
@@ -377,6 +388,7 @@ h2 em { font-style: italic; color: var(--teal); }
 
 @media (max-width: 480px) {
   .certification-list li { grid-template-columns: 1fr; }
+  .timeline h4 { word-spacing: normal; }
   .map-bottomline { flex-direction: column; align-items: stretch; }
   .layer-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .layer-controls button { flex-direction: column; justify-content: center; gap: 5px; min-height: 66px; padding: 8px 4px; border-radius: 14px; font-size: 13px; text-align: center; line-height: 1.2; }
@@ -414,6 +426,17 @@ h2 em { font-style: italic; color: var(--teal); }
   .button { box-shadow: inset 0 0 0 1.5px currentColor; }
   .map-canvas, .map-keys .map-key, .route-labels li, .project-visual, .workflow-step, .journal-entry { box-shadow: 0 0 0 1px var(--line-2); }
   .map-panel, .project-visual, .timeline-item, .education-detail, .certification-list li, .journal-entry, .contact-links { break-inside: avoid; }
+  /* the index of employers is a set of jump links: no use on paper */
+  .employers { display: none; }
+  /* nothing follows the reader on paper */
+  .experience-layout .section-heading, .education-section .section-heading { position: static; }
+  /* keep a heading with what it introduces, and the certification list with its closing link */
+  .section-heading, .education-certifications h3, .timeline h3, .timeline h4, .certification-list { break-after: avoid; }
+  /* a break can only be avoided after a heading that touches what follows: the row gap becomes padding */
+  .experience-layout, .education-section, .journal-section { row-gap: 0; }
+  .experience-layout .section-heading, .education-section .section-heading, .journal-section .section-heading { padding-bottom: 40px; }
+  /* the current role is nearly a page long: let it break, so its heading does not leave a blank page behind */
+  .timeline-item:first-child { break-inside: auto; }
 }
 
 /* ---------- painter: hero keys, insets & vignettes ---------- */
