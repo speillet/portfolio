@@ -8,7 +8,7 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { between, replaceBetween } from './lib/html.mjs';
 import {
-  buildFeed, buildSitemap, feedSubtitle, findCard, injectBase, injectHead, isHome, isPost, profileLinks, readPost, siteUrl,
+  buildFeed, buildSitemap, feedSubtitle, findCard, injectBase, injectHead, isHome, isPost, isProject, profileLinks, readPost, siteUrl,
 } from './seo.mjs';
 import { describeCounts, frenchTypography } from './typo-fr.mjs';
 
@@ -21,6 +21,7 @@ await mkdir(output, { recursive: true });
 await cp(new URL('index.html', root), new URL('index.html', output));
 await cp(new URL('404.html', root), new URL('404.html', output));
 await cp(new URL('blog/', root), new URL('blog/', output), { recursive: true });
+await cp(new URL('projects/', root), new URL('projects/', output), { recursive: true });
 await cp(new URL('assets/', root), new URL('assets/', output), { recursive: true });
 await writeFile(new URL('.nojekyll', output), '');
 
@@ -70,13 +71,15 @@ for (const rel of pages.filter((p) => p !== '404.html')) {
 }
 report('head tags', head);
 
-// 4. Atom feed and sitemap of the articles
+// 4. Atom feed of the articles; sitemap also includes project pages.
 const posts = [];
 for (const rel of pages.filter(isPost)) posts.push(readPost(await read(rel), rel, site));
 const feed = buildFeed(posts, { site, subtitle: feedSubtitle(home) });
 await write('feed.xml', feed.xml);
 for (const rel of feed.skipped) warnings.push(`feed.xml: ${rel} has no article:published_time, left out`);
-const sitemap = buildSitemap(posts, site);
+const projects = [];
+for (const rel of pages.filter(isProject)) projects.push(readPost(await read(rel), rel, site));
+const sitemap = buildSitemap([...posts, ...projects], site);
 await write('sitemap.xml', sitemap.xml);
 report('feed.xml', [`${feed.count} ${feed.count === 1 ? 'entry' : 'entries'}`]);
 report('sitemap.xml', [`${sitemap.count} URLs`]);

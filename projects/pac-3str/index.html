@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e4e9eb">
+    <meta name="description" content="PAC / 3STR à l’IGN pour l’ASP : adaptation d’U-TILISE, fusion Sentinel-1 / Sentinel-2, cohérence radar, scores de reconstruction et classification des cultures par NDVI.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="PAC / 3STR : retrouver le paysage sous les nuages">
+    <meta property="og:description" content="Du pixel masqué à la classification des cultures : U-TILISE, cohérence radar, NDVI et résultats expérimentaux sur CIRCA+.">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:image:alt" content="PAC / 3STR — Stéphane Peillet. Série de sept observations satellites, avec les entrées masquées et leurs reconstructions.">
+    <meta property="article:author" content="Stéphane Peillet">
+    <meta property="article:published_time" content="2026-12-21">
+    <title>PAC / 3STR : dénuagement des séries Sentinel — Stéphane Peillet</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/pac-3str.css">
+    <script src="../../assets/main.js" defer></script>
+    <script src="../../assets/pac-3str.js" defer></script>
+  </head>
+  <body class="case-page">
+    <a class="skip-link" href="#content">Aller au contenu</a>
+    <header class="site-header wrap" id="top">
+      <a class="wordmark" href="../../" aria-label="Stéphane Peillet, accueil">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="mark-sun" cx="16" cy="12" r="6"/><path class="mark-water" d="M6 22h20M9 26.5h14M12.5 30h7"/></svg>
+        <span>Stéphane Peillet<span class="wordmark-subtitle" lang="en">R&amp;D Engineer</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="../../#projects" aria-current="location">Projets</a>
+        <a href="../../#journal">Blog</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <article>
+        <header class="case-hero wrap">
+          <div class="case-intro">
+            <div class="case-title">
+            <a class="case-back" href="../../#pac-3str"><span aria-hidden="true">←</span> Retour aux projets</a>
+            <p class="eyebrow article-category">PAC / 3STR · IGN pour l’ASP</p>
+            <h1>Retrouver le paysage<br><em>sous les nuages.</em></h1>
+            </div>
+            <div class="case-intro-copy">
+            <p class="case-deck">Reconstituer les séries temporelles satellites pour mieux suivre les cultures, même lorsque l’observation optique est interrompue.</p>
+            <ul class="tags" aria-label="Domaines du projet"><li>Deep learning</li><li>Sentinel-1 &amp; Sentinel-2</li><li>Séries temporelles</li></ul>
+            <a class="text-link case-jump" href="#resultats">Explorer les reconstructions <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+
+          <figure class="cloud-comparison" aria-labelledby="comparison-caption">
+            <div class="comparison-top"><span class="eyebrow">Un paysage, sept observations</span><span>t1 → t7 / RGB</span></div>
+            <div class="series-legend"><span>À gauche de chaque curseur : entrée</span><span>À droite : reconstruction</span></div>
+            <p class="series-scroll-hint" id="series-scroll-hint">Faites défiler horizontalement pour parcourir les sept dates.</p>
+            <div class="series-scroll" role="region" aria-label="Série temporelle de t1 à t7" aria-describedby="series-scroll-hint" tabindex="0">
+              <ol class="comparison-series" id="comparison-series">
+                <li>
+                  <div class="series-date"><strong>t1</strong><span>Masquée</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t1.webp" alt="t1 : reconstruction du parcellaire, aux tons verts et beiges." width="200" height="200" fetchpriority="high">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t1.webp" alt="t1 : entrée partiellement occultée par des nuages synthétiques." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t2</strong><span class="date-clear">Claire</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t2.webp" alt="t2 : sortie du modèle sur les parcelles plus vertes." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t2.webp" alt="t2 : observation claire disponible en entrée." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t3</strong><span>Masquée</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t3.webp" alt="t3 : le parcellaire est restitué dans les zones masquées." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t3.webp" alt="t3 : plusieurs zones de l’observation sont occultées." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t4</strong><span class="date-clear">Claire</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t4.webp" alt="t4 : sortie du modèle sur une nouvelle observation du paysage agricole." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t4.webp" alt="t4 : observation claire disponible en entrée." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t5</strong><span>Masquée</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t5.webp" alt="t5 : reconstruction présentant un lissage marqué du parcellaire." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t5.webp" alt="t5 : observation presque entièrement couverte par le masque synthétique." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t6</strong><span class="date-clear">Claire</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t6.webp" alt="t6 : sortie du modèle sur un parcellaire aux couleurs plus contrastées." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t6.webp" alt="t6 : observation claire disponible en entrée." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+                <li>
+                  <div class="series-date"><strong>t7</strong><span>Masquée</span></div>
+                  <div class="comparison-images">
+                    <img class="comparison-rebuilt" src="../../assets/projects/pac-3str/reconstruction-t7.webp" alt="t7 : reconstruction du paysage, avec davantage de parcelles claires." width="200" height="200">
+                    <img class="comparison-masked" src="../../assets/projects/pac-3str/entree-t7.webp" alt="t7 : dernière observation, partiellement masquée." width="200" height="200">
+                    <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div class="comparison-control" hidden>
+              <label for="cloud-reveal">Comparer les entrées et les reconstructions sur les sept dates</label>
+              <input id="cloud-reveal" type="range" min="0" max="100" value="50" aria-controls="comparison-series" aria-valuetext="50 % de chaque image d’entrée visible, sur les sept dates">
+              <div aria-hidden="true"><span>Reconstruction</span><span>Entrée masquée</span></div>
+            </div>
+            <figcaption id="comparison-caption">Reconstruction U-TILISE en RGB sur sept observations successives. Les dates t1, t3, t5 et t7 sont masquées synthétiquement ; t2, t4 et t6 restent visibles en entrée.</figcaption>
+          </figure>
+        </header>
+
+        <div class="case-meta wrap">
+          <div><span>Cadre</span><strong>IGN · ASP</strong></div>
+          <div><span>Période du projet</span><strong>2024–2026</strong></div>
+          <div><span>Mon rôle</span><strong>Ingénieur R&amp;D</strong></div>
+          <div><span>Volet présenté</span><strong>Dénuagement au pixel</strong></div>
+        </div>
+
+        <nav class="case-nav wrap" aria-label="Dans ce projet">
+          <a href="#enjeu">01 / Enjeu</a><a href="#donnees">02 / Données</a><a href="#approche">03 / U-TILISE</a><a href="#resultats">04 / Dans les images</a><a href="#scores">05 / Scores &amp; radar</a><a href="#echelle">06 / Passage à l’échelle</a><a href="#cultures">07 / NDVI &amp; cultures</a><a href="#bilan">08 / Enseignements</a>
+        </nav>
+
+        <section class="case-section case-split wrap" id="enjeu" aria-labelledby="enjeu-title">
+          <div class="section-heading"><p class="eyebrow">01 / Le contexte</p><h2 id="enjeu-title">Suivre les cultures,<br>malgré les <em>lacunes.</em></h2></div>
+          <div class="case-prose">
+            <p>Le <strong>système de suivi des surfaces en temps réel (3STR)</strong> accompagne la mise en œuvre de la Politique agricole commune (PAC). Pour l’Agence de services et de paiement (ASP), il faut caractériser les couverts agricoles et suivre des événements parfois brefs, comme une fauche ou une récolte.</p>
+            <p>Un nuage au mauvais moment peut faire disparaître cette information d’une série Sentinel-2. L’expérimentation menée à l’IGN vise à produire des séries optiques densifiées, nommées <strong>SEN2+</strong>, en combinant les observations optiques et radar.</p>
+            <p><strong>Mon travail porte sur l’adaptation d’U-TILISE :</strong> reconstruction multimodale, fusion radar–optique, expérimentation et optimisation des traitements sur de grands volumes de données géospatiales. Le modèle de départ provient de la littérature ; les résultats présentés ici sont ceux de son adaptation au projet.</p>
+            <p>Le choix de travailler <strong>au pixel</strong> préserve les contours des parcelles et leur hétérogénéité interne. Une approche à l’objet résume d’abord chaque parcelle par un indicateur, par exemple son NDVI moyen. Avec une image reconstruite, cet indicateur peut être calculé ensuite, tout en conservant l’information spatiale pour d’autres usages.</p>
+            <p class="case-aside">Le défi : reconstruire une trajectoire de végétation, au-delà d’une image visuellement plausible.</p>
+          </div>
+        </section>
+
+        <section class="case-section wrap" id="donnees" aria-labelledby="donnees-title">
+          <div class="section-heading"><p class="eyebrow">02 / Le socle expérimental</p><h2 id="donnees-title">Des territoires variés.<br>Un test <em>séparé.</em></h2></div>
+          <div class="dataset-layout">
+            <figure class="report-figure dataset-map">
+              <a href="../../assets/projects/pac-3str/circa-couverture.webp" aria-label="Ouvrir la carte du jeu de données CIRCA+ en grand"><img src="../../assets/projects/pac-3str/circa-couverture.webp" alt="Carte de France métropolitaine : les sous-tuiles CIRCA+ d’entraînement, de validation et de test sont réparties entre plusieurs régions et éco-climats." width="1055" height="976" loading="lazy" decoding="async"></a>
+              <figcaption>Échantillonnage des tuiles CIRCA+. Entraînement en vert, validation en jaune, test en rouge.</figcaption>
+            </figure>
+            <div class="case-prose">
+              <h3>CIRCA+, de la tuile au patch</h3>
+              <p>Le jeu de données couvre différents éco-climats de France métropolitaine. Il est organisé en sous-tuiles MGRS-C de <strong>22 × 22 km</strong>. Les réseaux travaillent sur des fenêtres de <strong>256 × 256 pixels</strong>, compatibles avec la mémoire disponible.</p>
+              <h3>Éviter de retrouver le même calendrier au test</h3>
+              <p>Le test est séparé de l’entraînement et de la validation au niveau de la tuile MGRS. Des sous-tuiles voisines peuvent partager les mêmes dates d’acquisition : les répartir entre ces ensembles risquerait de faciliter artificiellement la tâche. La séparation entraînement/validation se fait ensuite à l’échelle MGRS-C.</p>
+              <h3>Deux scénarios pour éprouver la continuité</h3>
+              <p>Le test <strong>aléatoire</strong> masque environ 30 % des observations claires, à des dates dispersées. Le test <strong>consécutif</strong> retire une période continue et simule un épisode nuageux prolongé. Dans les deux cas, les observations initialement claires servent de référence.</p>
+              <p class="source-note">CIRCA+ contient aussi des variables météo, écartées des expériences au pixel décrites ici.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="case-section wrap" id="approche" aria-labelledby="approche-title">
+          <div class="section-heading"><p class="eyebrow">03 / L’adaptation d’U-TILISE</p><h2 id="approche-title">Croiser les capteurs.<br>Apprendre dans le <em>temps.</em></h2></div>
+          <p class="case-section-intro">U-TILISE transforme une séquence d’images incomplètes en une séquence reconstruite, en conservant ses dimensions spatiales et temporelles. L’adaptation étudiée associe dix bandes optiques à des données radar.</p>
+          <ol class="sensor-flow">
+            <li><span class="sensor-index">01</span><h3>L’optique décrit le paysage</h3><p>Dix bandes Sentinel-2 et les masques de nuages apportent le contexte spectral et indiquent les pixels à reconstruire.</p><span class="sensor-detail">Sentinel-2 · réflectance</span></li>
+            <li><span class="sensor-index">02</span><h3>Le radar complète l’observation</h3><p>Les acquisitions Sentinel-1 sont appariées aux dates optiques avec un écart maximal de trois jours, puis concaténées aux bandes optiques.</p><span class="sensor-detail">Sentinel-1 · rétrodiffusion &amp; cohérence</span></li>
+            <li><span class="sensor-index">03</span><h3>L’attention relie les dates</h3><p>L’encodeur spatial et l’attention temporelle exploitent les observations disponibles. Le décodeur restitue les dix bandes optiques cibles.</p><span class="sensor-detail">U-TILISE · séquence à séquence</span></li>
+          </ol>
+          <details class="architecture-detail">
+            <summary>Voir l’architecture U-TILISE <span aria-hidden="true">+</span></summary>
+            <figure class="case-figure">
+              <a href="../../assets/projects/pac-3str/architecture.webp" aria-label="Ouvrir le schéma U-TILISE en grand"><img src="../../assets/projects/pac-3str/architecture.webp" alt="Architecture U-TILISE : les images et leurs masques traversent un encodeur spatial, une attention temporelle et un décodeur, avec des connexions entre les niveaux." width="2392" height="1287" loading="lazy" decoding="async"></a>
+              <figcaption>Architecture U-TILISE proposée par Corine Stucker et al. : encodage spatial, attention temporelle et décodage.</figcaption>
+            </figure>
+          </details>
+          <div class="engineering-notes method-notes">
+            <div><h3>Deux informations radar complémentaires</h3><p>La rétrodiffusion décrit la réponse radar de la surface. La <strong>cohérence interférométrique</strong> renseigne sa stabilité temporelle entre acquisitions. Ces informations complètent la réflectance optique lorsque les nuages interrompent son observation.</p></div>
+            <div><h3>Un appariement à choisir</h3><p>Les orbites ascendante, descendante, leur combinaison et la date radar la plus proche ont été testées. Cette dernière stratégie obtient les meilleurs résultats. L’écart maximal de trois jours facilite la fusion, mais écarte aussi une partie des acquisitions radar disponibles.</p></div>
+          </div>
+        </section>
+
+        <section class="results-section" id="resultats" aria-labelledby="resultats-title">
+          <div class="wrap">
+            <div class="section-heading"><p class="eyebrow">04 / Dans les images</p><h2 id="resultats-title">Ce qu’U-TILISE<br>parvient à <em>retrouver.</em></h2></div>
+            <p class="case-section-intro">Trois scénarios permettent de comparer les reconstructions d’U-TILISE à une référence connue. Plus l’information disparaît longtemps et complètement, plus la tâche devient difficile.</p>
+            <div class="result-controls" role="group" aria-label="Choisir un scénario de masquage" hidden>
+              <button type="button" data-scenario="incrustation" aria-pressed="true" aria-controls="result-incrustation">Nuages incrustés</button>
+              <button type="button" data-scenario="aleatoire" aria-pressed="false" aria-controls="result-aleatoire">Dates isolées masquées</button>
+              <button type="button" data-scenario="consecutif" aria-pressed="false" aria-controls="result-consecutif">Dates consécutives masquées</button>
+            </div>
+            <p class="sr-only" id="result-announcement" role="status" aria-live="polite"></p>
+            <div class="result-panels">
+              <figure class="result-panel" id="result-incrustation" aria-labelledby="incrustation-title">
+                <div class="result-heading"><div><span class="eyebrow">Scénario 01</span><h3 id="incrustation-title">Des nuages entre les observations</h3></div><a href="../../assets/projects/pac-3str/incrustation.webp">Ouvrir en grand <span aria-hidden="true">↗</span></a></div>
+                <p class="result-reading">Le parcellaire est bien restitué, mais les zones reconstruites présentent parfois moins de contraste que la référence.</p>
+                <!-- vignette:article -->
+                <img src="../../assets/projects/pac-3str/incrustation.webp" alt="Sept dates : référence, entrée avec nuages synthétiques en t1, t3, t5 et t7, puis prédictions. Les champs réapparaissent, avec un lissage visible en t5. Vues RGB en haut et proche infrarouge en bas." width="1543" height="1526" loading="lazy" decoding="async">
+                <!-- /vignette:article -->
+                <figcaption>Masquage par incrustation de nuages existants sur des images de référence claires.</figcaption>
+              </figure>
+              <figure class="result-panel" id="result-aleatoire" aria-labelledby="aleatoire-title">
+                <div class="result-heading"><div><span class="eyebrow">Scénario 02</span><h3 id="aleatoire-title">Des dates entièrement absentes</h3></div><a href="../../assets/projects/pac-3str/aleatoire.webp">Ouvrir en grand <span aria-hidden="true">↗</span></a></div>
+                <p class="result-reading">Quand tout le patch est masqué, les prédictions sont plus floues. Le contraste et la dynamique des couleurs se dégradent.</p>
+                <img src="../../assets/projects/pac-3str/aleatoire.webp" alt="Comparaison de la référence et des prédictions après masquage complet de t2, t5 et t7. Les dates reconstruites ont un aspect plus lisse, en RGB comme en proche infrarouge." width="1539" height="1532" loading="lazy" decoding="async">
+                <figcaption>Masquage complet à des dates choisies aléatoirement.</figcaption>
+              </figure>
+              <figure class="result-panel" id="result-consecutif" aria-labelledby="consecutif-title">
+                <div class="result-heading"><div><span class="eyebrow">Scénario 03</span><h3 id="consecutif-title">Une interruption qui dure</h3></div><a href="../../assets/projects/pac-3str/consecutif.webp">Ouvrir en grand <span aria-hidden="true">↗</span></a></div>
+                <p class="result-reading">Sur plusieurs dates consécutives, les reconstructions deviennent très similaires : le modèle peine à restituer l’évolution réelle de la scène.</p>
+                <img src="../../assets/projects/pac-3str/consecutif.webp" alt="Trois dates consécutives, t4 à t6, entièrement masquées. Les prédictions successives se ressemblent davantage que les images de référence, en RGB et en proche infrarouge." width="1543" height="1531" loading="lazy" decoding="async">
+                <figcaption>Masquage complet de trois dates consécutives.</figcaption>
+              </figure>
+            </div>
+            <div class="figure-key"><strong>Lire les figures</strong><p>Dans chaque composition : <span lang="en">Target</span> = référence, <span lang="en">Inputs</span> = entrée masquée, <span lang="en">Predictions</span> = reconstruction. Le bloc supérieur montre les bandes rouge–vert–bleu ; le bloc inférieur utilise le proche infrarouge–rouge–vert, où la végétation apparaît en rouge.</p></div>
+            <aside class="evaluation-note"><h3>Une évaluation sur des pixels dont on connaît la valeur</h3><p>Les erreurs de reconstruction sont mesurées sur des pixels clairs masqués synthétiquement. Les vrais nuages sont exclus du calcul, car leur réflectance sous-jacente est inconnue. Les pixels restés visibles sont évalués séparément. Le SSIM est calculé à l’échelle de l’image.</p></aside>
+            <details class="architecture-detail real-sequences">
+              <summary>Voir deux séries complètes avec de vrais nuages <span aria-hidden="true">+</span></summary>
+              <p class="detail-intro">Ces exemples U-TILISE sont issus d’une zone du jeu de test, sans ajout de nuages synthétiques. Chaque groupe présente l’observation Sentinel-2 d’origine (<span lang="en">Target</span>), l’entrée masquée (<span lang="en">Input</span>) puis la prédiction. Sous les vrais nuages, la première colonne ne constitue pas une référence claire : la lecture reste qualitative.</p>
+              <div class="real-sequence-grid">
+                <figure class="report-figure"><a href="../../assets/projects/pac-3str/utilise-reel-1.webp" aria-label="Ouvrir la première série complète U-TILISE en grand"><img src="../../assets/projects/pac-3str/utilise-reel-1.webp" alt="Une longue série agricole, de septembre 2022 à août 2023 : observations d’origine, entrées masquées et prédictions U-TILISE, avec des épisodes nuageux réels." width="851" height="1174" loading="lazy" decoding="async"></a><figcaption>Première série complète. Ouvrir l’image pour lire les dates et les détails.</figcaption></figure>
+                <figure class="report-figure"><a href="../../assets/projects/pac-3str/utilise-reel-2.webp" aria-label="Ouvrir la deuxième série complète U-TILISE en grand"><img src="../../assets/projects/pac-3str/utilise-reel-2.webp" alt="Deuxième exemple U-TILISE : succession d’observations agricoles, de leurs versions masquées et de leurs reconstructions sur une série temporelle complète." width="851" height="1174" loading="lazy" decoding="async"></a><figcaption>Deuxième série complète. Ouvrir l’image pour examiner la continuité temporelle.</figcaption></figure>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="case-section wrap" id="scores" aria-labelledby="scores-title">
+          <div class="section-heading"><p class="eyebrow">05 / Mesurer la reconstruction</p><h2 id="scores-title">Des scores à lire<br>avec leur <em>protocole.</em></h2></div>
+          <p class="case-section-intro">Sur les dix bandes optiques reconstruites, les résultats confirment la difficulté des interruptions prolongées. Le tableau reprend les scores globaux d’U-TILISE, avec la cohérence radar, dans les deux scénarios de test.</p>
+          <div class="score-scroll" role="region" aria-label="Scores globaux U-TILISE, tableau défilable horizontalement" tabindex="0">
+            <table class="score-table" aria-describedby="reconstruction-notes">
+              <caption>Reconstruction U-TILISE · dix bandes</caption>
+              <thead><tr><th scope="col">Test</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">R² ↑</th><th scope="col">SAM ↓</th><th scope="col">SSIM ↑</th><th scope="col">PSNR ↑</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Aléatoire</th><td>353,22</td><td>532,84</td><td>0,78</td><td>0,09</td><td>0,74</td><td>25,30 dB</td></tr>
+                <tr><th scope="row">Consécutif</th><td>521,70</td><td>829,70</td><td>0,60</td><td>0,11</td><td>0,38</td><td>22,99 dB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="source-note" id="reconstruction-notes">↓ : plus faible est meilleur ; ↑ : plus élevé est meilleur. MAE et RMSE sont exprimées sur l’échelle de réflectance 0–10 000, pas en pourcentage de précision. Les erreurs portent sur les pixels masqués synthétiquement ; le SSIM est calculé à l’échelle de l’image.</p>
+          <details class="architecture-detail metric-guide">
+            <summary>Comprendre les six métriques <span aria-hidden="true">+</span></summary>
+            <dl class="metric-definitions">
+              <div><dt>MAE · erreur absolue moyenne</dt><dd>Mesure l’écart moyen entre les réflectances prédites et les valeurs de référence.</dd></div>
+              <div><dt>RMSE · erreur quadratique</dt><dd>Accorde davantage de poids aux grandes erreurs. Elle complète la MAE lorsqu’une reconstruction comporte des écarts importants.</dd></div>
+              <div><dt>R² · corrélation</dt><dd>Ici, ce score correspond au carré de la corrélation de Pearson. Il renseigne l’association des valeurs ; il ne suffit pas à garantir l’absence de biais radiométrique.</dd></div>
+              <div><dt>SAM · angle spectral</dt><dd>Compare la forme des signatures spectrales d’un pixel sur plusieurs bandes. Un angle plus faible indique une meilleure concordance.</dd></div>
+              <div><dt>SSIM · similarité structurelle</dt><dd>Décrit la ressemblance des structures de l’image. Ce score se lit avec les erreurs radiométriques et les images, car il ne résume pas à lui seul la qualité de la reconstruction.</dd></div>
+              <div><dt>PSNR · rapport signal sur bruit</dt><dd>Exprime en décibels la qualité de reconstruction relativement à la dynamique du signal. Une valeur plus élevée correspond à une erreur plus faible.</dd></div>
+            </dl>
+          </details>
+          <div class="engineering-notes score-reading">
+            <div><h3>Le contexte temporel fait la différence</h3><p>Quand le masquage devient consécutif, la MAE passe de 353,22 à 521,70 et le SSIM de 0,74 à 0,38. Le modèle dispose de moins d’observations voisines pour restituer la scène et son évolution.</p></div>
+            <div><h3>Les bandes ne présentent pas la même difficulté</h3><p>Sur le test aléatoire, les MAE de B02, B03 et B04 sont de 203,36, 216,80 et 288,40. B08, dans le proche infrarouge, atteint 495,94. Les bandes issues d’un rééchantillonnage depuis 20 m sont également plus difficiles à reconstruire. L’apprentissage conjoint des dix bandes reste bénéfique.</p></div>
+          </div>
+          <p class="source-note">Les scores globaux sont recalculés après agrégation des valeurs ; ils ne sont pas la moyenne des scores par bande. Sur les seuls pixels agricoles, la MAE atteint 360,922 en aléatoire et 524,438 en consécutif : ces surfaces changeantes concentrent une partie de la difficulté.</p>
+
+          <div class="coherence-study" aria-labelledby="coherence-title">
+            <div class="case-prose"><h3 id="coherence-title">Que se passe-t-il sans cohérence radar ?</h3><p>L’étude d’ablation réentraîne U-TILISE sans cette modalité. L’erreur absolue moyenne est alors multipliée par environ <strong>3,1 en aléatoire</strong> et <strong>5,1 en consécutif</strong>. La cohérence est donc un apport déterminant dans la configuration testée.</p></div>
+            <div class="score-scroll" role="region" aria-label="U-TILISE avec et sans cohérence radar, tableau défilable" tabindex="0">
+              <table class="score-table">
+                <caption>Apport de la cohérence radar</caption>
+                <thead><tr><th scope="col">Test</th><th scope="col">Cohérence radar</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Aléatoire</th><td>Avec</td><td>353,2</td><td>532,8</td></tr>
+                  <tr><th scope="row">Aléatoire</th><td>Sans</td><td>1 083,9</td><td>1 389,1</td></tr>
+                  <tr class="score-group"><th scope="row">Consécutif</th><td>Avec</td><td>521,7</td><td>829,7</td></tr>
+                  <tr><th scope="row">Consécutif</th><td>Sans</td><td>2 665,8</td><td>2 955,5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">Les facteurs sont calculés à partir des MAE affichées. Le gain s’accompagne d’un coût : stockage des produits Sentinel-1 SLC et calcul de la cohérence. Les expériences montrent aussi qu’un indicateur structurel peut évoluer différemment des erreurs radiométriques ; d’où l’intérêt de croiser les métriques.</p>
+          </div>
+        </section>
+
+        <section class="case-section wrap" id="echelle" aria-labelledby="echelle-title">
+          <div class="section-heading"><p class="eyebrow">06 / L’ingénierie des données</p><h2 id="echelle-title">Rendre l’expérimentation<br><em>praticable.</em></h2></div>
+          <p class="case-section-intro">Sur CIRCA+, l’accès aux données était un verrou : extraire des fenêtres dans des fichiers GeoTIFF de plusieurs gigaoctets ralentissait chaque lot d’entraînement.</p>
+          <dl class="case-metrics">
+            <div><dt>Volume du jeu de données</dt><dd><span>&gt; 4 To</span><span aria-hidden="true">→</span><strong>750 Go</strong></dd><dd class="metric-note">Conversion et filtrage dans un fichier HDF5.</dd></div>
+            <div><dt>Durée d’un entraînement</dt><dd><span>5–6 j</span><span aria-hidden="true">→</span><strong>1 jour</strong></dd><dd class="metric-note">Configuration utilisée : un GPU NVIDIA A40 de 48 Go, batch de 5 et fenêtre de 10 dates.</dd></div>
+            <div><dt>Contexte temporel retenu</dt><dd><span>10</span><span aria-hidden="true">→</span><strong>14 dates</strong></dd><dd class="metric-note">10 dates à l’entraînement, 14 à l’inférence.</dd></div>
+          </dl>
+          <div class="engineering-notes">
+            <div><h3>Organiser pour accéder vite</h3><p>Le format HDF5 conserve les informations nécessaires aux différents masquages et facilite l’appariement radar–optique. L’entraînement et la validation gardent les dates claires et les masques ; le test conserve toute la série.</p></div>
+            <div><h3>Ajuster le modèle à la tâche</h3><p>Les expériences portent sur la fenêtre temporelle, la capacité du réseau et la fonction de coût. La combinaison pondérée L1 globale + L1 sur les pixels masqués + SSIM donne les meilleures performances de l’architecture finale décrite.</p></div>
+          </div>
+          <details class="architecture-detail inference-detail">
+            <summary>De la fenêtre d’entraînement à la tuile géoréférencée <span aria-hidden="true">+</span></summary>
+            <div class="detail-prose"><p>L’inférence parcourt l’espace par patchs de 256 × 256 pixels, puis fusionne et géoréférence leurs sorties pour reconstituer la tuile MGRS-C. Une fenêtre glissante traite aussi les séries longues dans le temps.</p><p>Quatre stratégies temporelles sont disponibles : transition stricte entre fenêtres (<code>switch</code>), moyenne à pondération centrale (<code>center</code>), conservation des seules dates centrales (<code>center_only</code>) et passages itératifs (<code>iterative</code>). La pondération centrale améliore les résultats des essais. Elle n’est toutefois pas retenue pour le modèle final évalué, afin de limiter le risque d’adaptation aux jeux de test.</p><p>Le code, les configurations, les scripts d’entraînement et d’inférence ainsi que le modèle préentraîné forment une chaîne de traitement reproductible.</p></div>
+          </details>
+          <p class="source-note">Ces durées concernent la configuration expérimentale décrite.</p>
+        </section>
+
+        <section class="case-section wrap" id="cultures" aria-labelledby="cultures-title">
+          <div class="section-heading"><p class="eyebrow">07 / Du pixel à la parcelle</p><h2 id="cultures-title">Reconstruire l’image.<br>Retrouver un <em>signal utile.</em></h2></div>
+          <div class="ndvi-layout">
+            <div class="case-prose"><h3>Le NDVI fait le lien avec la végétation</h3><p>Le NDVI combine la réflectance dans le proche infrarouge et le rouge. Il fournit un indicateur de l’état de la végétation. Pour Sentinel-2, les bandes B08 et B04 permettent de le calculer à chaque pixel, puis d’en suivre l’évolution dans le temps.</p><p>Une fauche ou une récolte peut produire une rupture dans cette trajectoire. Préserver la cohérence entre bandes et entre dates est donc essentiel : une reconstruction trop lissée risque d’atténuer l’événement.</p></div>
+            <div class="ndvi-card"><p class="eyebrow">Indice de végétation</p><math display="block" aria-label="NDVI égale proche infrarouge moins rouge, divisé par proche infrarouge plus rouge"><mi>NDVI</mi><mo>=</mo><mfrac><mrow><mi>NIR</mi><mo>−</mo><mi>R</mi></mrow><mrow><mi>NIR</mi><mo>+</mo><mi>R</mi></mrow></mfrac></math><p>NIR : proche infrarouge, B08.<br>R : rouge, B04.</p><p>Dans les essais U-TILISE, ajouter une perte dédiée au NDVI n’a pas amélioré significativement la reconstruction. La combinaison L1 globale + L1 masquée + SSIM a été retenue.</p></div>
+          </div>
+          <ol class="parcel-flow" aria-label="Passage des images reconstruites à la classification">
+            <li><span>01</span><strong>Bandes reconstruites</strong><p>Retrouver les réflectances à chaque date.</p></li>
+            <li><span>02</span><strong>NDVI par pixel</strong><p>Combiner rouge et proche infrarouge.</p></li>
+            <li><span>03</span><strong>Série par parcelle</strong><p>Calculer le NDVI moyen dans les parcelles du RPG.</p></li>
+            <li><span>04</span><strong>Classe de culture</strong><p>Donner cette série à un classifieur Conv1D.</p></li>
+          </ol>
+          <div class="crop-outcome"><p><strong>+7,62 points</strong><span>de Macro F1 avec les reconstructions U-TILISE</span></p><div>Évaluation sur environ <strong>176 000 parcelles</strong> et <strong>20 classes culturales</strong>, à partir d’un sous-échantillon de la partition de test de CIRCA+.</div></div>
+          <p class="case-section-intro">Plusieurs entraînements d’un même type de classifieur Conv1D permettent de comparer différentes sources du NDVI moyen par parcelle. Voici le résultat obtenu avec les observations Sentinel-2 d’origine et avec les images reconstruites par U-TILISE.</p>
+          <div class="score-scroll" role="region" aria-label="Scores de classification des cultures, tableau défilable" tabindex="0">
+            <table class="score-table crop-table">
+              <caption>Classification des cultures · scores sur 100</caption>
+              <thead><tr><th scope="col">Source du NDVI</th><th scope="col">Macro F1 ↑</th><th scope="col">F1 pondéré ↑</th><th scope="col">Micro F1 ↑</th></tr></thead>
+              <tbody><tr><th scope="row">Sentinel-2 d’origine</th><td>60,74</td><td>66,06</td><td>68,47</td></tr><tr class="score-highlight"><th scope="row">Reconstruction U-TILISE</th><td>68,36</td><td>72,49</td><td>74,06</td></tr><tr><th scope="row">Gain en points</th><td>+7,62</td><td>+6,43</td><td>+5,59</td></tr></tbody>
+            </table>
+          </div>
+          <div class="engineering-notes score-reading"><div><h3>Un bénéfice au-delà de l’apparence</h3><p>Le Macro F1 donne le même poids à chaque classe. Sa progression montre l’intérêt d’évaluer la reconstruction sur un usage concret. Les gains d’U-TILISE sont positifs pour les vingt classes, avec des amplitudes différentes.</p></div><div><h3>Une portée bien définie</h3><p>Ces scores portent sur la classification des cultures dans ce protocole. Ils ne mesurent pas la précision de datation des fauches ou récoltes, ni la performance d’un déploiement national. Ces usages demandent leur propre validation.</p></div></div>
+          <p class="source-note">Les gains sont calculés par différence des scores et exprimés en points.</p>
+        </section>
+
+        <section class="case-section case-split wrap" id="bilan" aria-labelledby="bilan-title">
+          <div class="section-heading"><p class="eyebrow">08 / Le bilan expérimental</p><h2 id="bilan-title">Des gains.<br>Des limites.<br>Des <em>enseignements.</em></h2></div>
+          <div class="case-prose">
+            <h3>La complémentarité des capteurs compte</h3>
+            <p>Pour l’adaptation d’U-TILISE évaluée ici, les dix bandes optiques enrichies par le radar donnent les meilleurs résultats. La cohérence interférométrique apporte un gain important, qui doit être mis en regard de son coût de préparation et de stockage.</p>
+            <h3>Le masquage façonne l’apprentissage</h3>
+            <p>L’entraînement par incrustation de masques de nuages existants généralise le mieux aux trois scénarios testés, y compris au masquage complet. Reproduire exactement le masquage du test pendant l’entraînement n’est pas toujours le meilleur choix.</p>
+            <h3>La dynamique temporelle reste un défi</h3>
+            <p>Les longues interruptions révèlent les limites du modèle : lissage, perte de contraste et scènes trop similaires entre dates. La reconstruction dépend aussi de la qualité des masques de nuages fournis en entrée.</p>
+            <h3>Les idées métier doivent être éprouvées</h3>
+            <p>Ajouter des pertes sur le NDVI ou sur la dynamique temporelle n’a pas apporté d’amélioration significative. Les augmentations géométriques et le bruit gaussien testés n’ont pas non plus amélioré la généralisation.</p>
+            <h3>Les prochaines validations sont ciblées</h3>
+            <p>Améliorer les masques de nuages, analyser les erreurs par culture et par événement, tester d’autres millésimes et d’autres contextes climatiques : ces pistes permettraient de mieux caractériser la robustesse. La montée en charge doit aussi mesurer le compromis entre qualité, nombre de bandes et temps de calcul.</p>
+          </div>
+        </section>
+
+        <footer class="case-source wrap">
+          <div class="case-end"><a class="text-link" href="../../#projects"><span aria-hidden="true">←</span> Tous les projets</a><a class="text-link" href="../../#contact">Échanger sur le projet <span aria-hidden="true">↗</span></a></div>
+        </footer>
+      </article>
+    </main>
+    <footer class="site-footer wrap"><span>© <span id="year">2026</span> Stéphane Peillet</span><a href="#top">Retour en haut <span aria-hidden="true">↑</span></a></footer>
+  </body>
+</html>

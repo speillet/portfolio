@@ -36,6 +36,7 @@ export function siteUrl(env = process.env) {
 
 export const isHome = (rel) => rel === 'index.html';
 export const isPost = (rel) => /^blog\/[^/]+\/index\.html$/.test(rel);
+export const isProject = (rel) => /^projects\/[^/]+\/index\.html$/.test(rel);
 
 /** Absolute URL of a page in dist/ ('blog/x/index.html' -> SITE_URL + 'blog/x/'). */
 export const pageUrl = (rel, site) => new URL(rel.replace(/(^|\/)index\.html$/, '$1'), site).href;
@@ -89,12 +90,12 @@ function jsonLd(rel, head, { site, url, image, profiles }) {
       ],
     };
   }
-  if (isPost(rel)) {
+  if (isPost(rel) || isProject(rel)) {
     const m = head.meta;
     const published = m['article:published_time'] || undefined;
     return {
       '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
+      '@type': isProject(rel) ? 'Article' : 'BlogPosting',
       headline: m['og:title'] || head.title,
       description: m.description || m['og:description'] || undefined,
       datePublished: published,

@@ -1,7 +1,7 @@
 // Renders the social cards (Open Graph / Twitter images, 1200×630 PNG) in the site's look, with
 // headless Chrome driven through the DevTools protocol (no dependencies).
 // Run by hand when a page title, the author byline or a painted vignette changes.
-//   node scripts/social-cards.mjs            every page: home + blog/*/index.html
+//   node scripts/social-cards.mjs            every page: home + blog/*/index.html + projects/*/index.html
 //   node scripts/social-cards.mjs home       only some cards (by name: home, p16-ia-confiance…)
 // Writes assets/social/<name>.png; the build adds the og:image tags for each card it finds.
 // Reads the pages, their painted vignette (inline <svg> or assets/vignettes/*.svg) and
@@ -223,8 +223,12 @@ const posts = (await readdir(new URL('blog/', root), { withFileTypes: true }))
   .filter((d) => d.isDirectory() && existsSync(new URL(`blog/${d.name}/index.html`, root)))
   .map((d) => `blog/${d.name}/index.html`)
   .sort();
+const projects = (await readdir(new URL('projects/', root), { withFileTypes: true }))
+  .filter((d) => d.isDirectory() && existsSync(new URL(`projects/${d.name}/index.html`, root)))
+  .map((d) => `projects/${d.name}/index.html`)
+  .sort();
 const cards = [];
-for (const rel of ['index.html', ...posts]) {
+for (const rel of ['index.html', ...posts, ...projects]) {
   if (!wanted.length || wanted.includes(cardSlug(rel))) cards.push(await cardFor(rel, homeHtml));
 }
 if (!cards.length) { console.error(`no page matches ${wanted.join(', ')}`); process.exit(2); }

@@ -23,7 +23,7 @@ npm run build
 La commande effectue les étapes suivantes :
 
 1. Supprime puis recrée `dist/`.
-2. Copie `index.html`, `404.html`, `blog/` et `assets/`, puis écrit `.nojekyll`.
+2. Copie `index.html`, `404.html`, `blog/`, `projects/` et `assets/`, puis écrit `.nojekyll`.
 3. Applique la typographie française aux pages HTML copiées.
 4. Copie la vignette du blog de l’accueil dans la page 404 et lui ajoute une base d’URL.
 5. Complète les métadonnées des pages autres que la 404.
@@ -79,9 +79,15 @@ Les titres, descriptions, langues et dates viennent des sources HTML. Les balise
 | Sortie | Contenu |
 | --- | --- |
 | `feed.xml` | Flux Atom des articles datés, triés par publication décroissante : titre, résumé, lien, auteur et dates. Le texte intégral n’est pas inclus. |
-| `sitemap.xml` | Accueil et articles reconnus, avec leur date de dernière modification lorsqu’elle est disponible. La 404 est exclue. |
+| `sitemap.xml` | Accueil, articles et projets reconnus, avec leur date de dernière modification lorsqu’elle est disponible. La 404 est exclue. |
 
 Les articles reconnus suivent exactement `blog/<slug>/index.html`. Sans date de publication exploitable, un article est absent du flux et produit un avertissement, mais reste copié et présent dans le sitemap. `article:modified_time` est facultatif et utilise sinon la date de publication ; il n’est pas calculé à partir de Git.
+
+Les pages projet suivent `projects/<slug>/index.html`. Elles bénéficient des métadonnées, des cartes de partage, de données structurées `Article` et d’une entrée dans le sitemap. Le flux Atom reste réservé au blog. L’entrée d’accueil et les liens depuis l’expérience sont édités manuellement.
+
+La page PAC / 3STR utilise `assets/pac-3str.css` et `assets/pac-3str.js`. Le comparateur affiche les sept dates RGB de la figure 5 du rapport. Un curseur natif accessible au clavier et au tactile règle les sept comparaisons ensemble ; la souris peut aussi glisser sur une image. Sur mobile, les gestes sur les images font défiler horizontalement la série. L’accueil montre les entrées et les reconstructions sur deux lignes alignées. Les boutons de scénarios affichent une figure à la fois. Sans JavaScript, la série comparée reste visible et les trois figures sont affichées. Les images du rapport et leur provenance sont documentées dans [`assets/projects/pac-3str/README.md`](../assets/projects/pac-3str/README.md).
+
+L’article est centré sur l’adaptation d’U-TILISE et reprend le contexte, les protocoles et les résultats du rapport complet d’avril 2026. Ses tableaux distinguent reconstruction sur dix bandes, ablation de la cohérence radar et classification des cultures. Les dénominateurs, unités et gains calculés sont indiqués près des scores. La page et l’accueil ne mentionnent pas le rapport ni ses numéros de pages, figures et tableaux ; la provenance reste documentée dans le dépôt. Les tableaux défilent horizontalement sur mobile ; les compléments (métriques, inférence et séries réelles) utilisent des éléments `details` natifs.
 
 Une date simple devient midi UTC dans Atom. La date de modification de l’accueil dans le sitemap est déduite des dates des articles. Le sous-titre du flux reprend `.journal-intro` de l’accueil.
 
@@ -131,10 +137,11 @@ Les commentaires `<!-- hero:… -->` et `<!-- vignette:… -->`, avec leurs marq
 node scripts/social-cards.mjs
 ```
 
-Sans argument, la commande traite l’accueil et tous les articles directs de `blog/`. Pour limiter la génération :
+Sans argument, la commande traite l’accueil, les articles directs de `blog/` et les projets directs de `projects/`. Pour limiter la génération :
 
 ```sh
 node scripts/social-cards.mjs home p16-ia-confiance
+CHROME=/usr/bin/google-chrome node scripts/social-cards.mjs pac-3str
 ```
 
 Les noms correspondent à `home` pour l’accueil et au slug pour chaque article. Les images sont écrites dans `assets/social/<nom>.png`. Le générateur lit les sources, sans modifier les pages HTML.
