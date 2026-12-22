@@ -180,13 +180,14 @@ h1 em::after { content: ''; position: absolute; z-index: -1; left: -.04em; right
 h2 { font-size: clamp(44px, 5vw, 74px); }
 h2 em { font-style: italic; color: var(--teal); }
 
-.project { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 108px); align-items: center; margin-top: 52px; }
-.project-visual { position: relative; isolation: isolate; overflow: hidden; padding: 30px 32px 24px; border-radius: 6px; background: linear-gradient(165deg, #e2e8eb 0%, #e8e6e9 52%, #f1e2d5 100%); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -38px rgba(35, 40, 67, .5); }
+.project-list { display: grid; gap: 120px; margin-top: 52px; }
+.project { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 7vw, 108px); align-items: stretch; }
+.project-visual { position: relative; display: grid; grid-template-rows: auto 1fr auto; isolation: isolate; overflow: hidden; padding: 30px 32px 24px; border-radius: 6px; background: linear-gradient(165deg, #e2e8eb 0%, #e8e6e9 52%, #f1e2d5 100%); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -38px rgba(35, 40, 67, .5); }
 .project-visual::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(46% 34% at 86% 12%, rgba(244, 190, 156, .5), transparent 70%), radial-gradient(50% 40% at 6% 96%, rgba(176, 170, 206, .38), transparent 72%), var(--grain); background-size: auto, auto, 200px 200px; }
 .project-visual-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .project-visual-heading .eyebrow { font-size: 13px; letter-spacing: .16em; color: var(--ink); }
 .outline-badge { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: 12px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
-.workflow { padding: 30px 4px 26px; }
+.workflow { align-self: center; padding: 30px 4px 26px; }
 .workflow-question, .workflow-step { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 10px; font-size: 15.5px; font-weight: 550; line-height: 1.35; }
 .workflow-question { border: 1.5px dashed rgba(29, 40, 51, .3); background: rgba(255, 255, 255, .3); }
 .workflow-question > span:last-child { margin-left: auto; color: var(--teal); }
@@ -200,6 +201,7 @@ h2 em { font-style: italic; color: var(--teal); }
 .final-step .step-number { color: var(--peach); border-color: rgba(255, 248, 240, .25); }
 .final-step > span:last-child { margin-left: auto; color: var(--peach); }
 .project-visual-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--ink-2); font-size: 13px; font-weight: 550; }
+.project-copy { align-self: center; }
 .project-copy > .eyebrow { margin: 0 0 14px; font-family: var(--sans); font-size: 12px; line-height: 1.6; color: var(--ink-3); }
 .project-copy h3 { font-family: var(--serif); font-size: clamp(44px, 4.4vw, 62px); font-weight: 300; line-height: 1.04; letter-spacing: -.022em; }
 .project-copy .project-lead { margin-top: 16px; font-family: var(--serif); font-size: 23px; font-style: italic; line-height: 1.4; color: var(--ink); }
@@ -207,8 +209,8 @@ h2 em { font-style: italic; color: var(--teal); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
 .tags li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
 .project-link { margin-top: 28px; }
-.project + .project { padding-top: 56px; margin-top: 64px; border-top: 1px solid var(--line); }
-.pac-preview-images { padding-block: 30px 24px; }
+.project + .project::before { content: ''; position: absolute; top: -60px; inset-inline: 0; border-top: 1px solid var(--line); }
+.pac-preview-images { align-self: center; padding-block: 30px 24px; }
 .pac-preview-dates, .pac-preview-frames { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .pac-preview-dates { margin-bottom: 8px; text-align: center; font: 400 17px/1.2 var(--serif); color: var(--teal); }
 .pac-preview-images figure { margin: 0; min-width: 0; }
@@ -322,6 +324,9 @@ h2 em { font-style: italic; color: var(--teal); }
 @media (min-width: 1600px) { .hero { padding-block: 84px 100px; } }
 /* in two columns the section heading follows the reader down a long right column; the index of employers only when the window can hold it */
 @media (min-width: 901px) {
+  .project-list { grid-auto-rows: 1fr; }
+  .project:nth-of-type(even) > .project-visual { grid-column: 2; grid-row: 1; }
+  .project:nth-of-type(even) > .project-copy { grid-column: 1; grid-row: 1; }
   .education-section .section-heading { position: sticky; top: 24px; }
 }
 @media (min-width: 901px) and (min-height: 780px) {
