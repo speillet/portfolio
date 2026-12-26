@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e4e9eb">
+    <meta name="description" content="Stage chez Airbus Defence and Space : segmentation sémantique des bâtiments sur images satellites à très haute résolution, avec DeepLabV3+, SpaceNet, un jeu de référence et un travail sur la qualité des annotations.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Détection de bâtiments sur images satellites">
+    <meta property="og:description" content="Segmentation sémantique sur images satellites : intégration de SpaceNet, jeu de référence, contours des bâtiments et qualité des annotations.">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:image:alt" content="Détection de bâtiments — Stéphane Peillet. Quatre tuiles satellites de villes aux bâtiments très différents.">
+    <meta property="article:author" content="Stéphane Peillet">
+    <meta property="article:published_time" content="2026-12-23">
+    <title>Détection de bâtiments sur images satellites — Stéphane Peillet</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="stylesheet" href="../../assets/pac-3str.css">
+    <link rel="stylesheet" href="../../assets/airbus-batiments.css">
+    <script src="../../assets/main.js" defer></script>
+    <script src="../../assets/airbus-batiments.js" defer></script>
+  </head>
+  <body class="case-page">
+    <a class="skip-link" href="#content">Aller au contenu</a>
+    <header class="site-header wrap" id="top">
+      <a class="wordmark" href="../../" aria-label="Stéphane Peillet, accueil">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="mark-sun" cx="16" cy="12" r="6"/><path class="mark-water" d="M6 22h20M9 26.5h14M12.5 30h7"/></svg>
+        <span>Stéphane Peillet<span class="wordmark-subtitle" lang="en">R&amp;D Engineer</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="../../#projects" aria-current="location">Projets</a>
+        <a href="../../#journal">Blog</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <article>
+        <header class="brief-head brief-wrap">
+          <a class="case-back" href="../../#airbus-batiments"><span aria-hidden="true">←</span> Retour aux projets</a>
+          <p class="eyebrow article-category">Stage · Airbus Defence and Space</p>
+          <h1>Détection de bâtiments sur images satellites</h1>
+          <p class="brief-deck">Pendant six mois, j’ai travaillé sur un modèle qui délimite les bâtiments dans des images satellites à très haute résolution. Il les trouve bien, mais en trace mal les contours. J’ai cherché pourquoi.</p>
+          <p class="brief-meta">Août 2019 – février 2020 · stage de fin de mastère spécialisé à Télécom Paris</p>
+        </header>
+
+        <figure class="roof-compare brief-wrap" aria-labelledby="roof-caption">
+          <div class="roof-bar">
+            <ul class="roof-legend" aria-label="Légende">
+              <li><span class="roof-swatch is-reference" aria-hidden="true"></span>Contours annotés</li>
+              <li><span class="roof-swatch is-prediction" aria-hidden="true"></span>Surfaces prédites</li>
+            </ul>
+            <div class="roof-controls" role="group" aria-label="Couches affichées sur les deux images" hidden>
+              <button type="button" data-layer="reference" data-label="Annotation" aria-pressed="true"><span class="roof-swatch is-reference" aria-hidden="true"></span>Annotation</button>
+              <button type="button" data-layer="prediction" data-label="Prédiction" aria-pressed="true"><span class="roof-swatch is-prediction" aria-hidden="true"></span>Prédiction</button>
+            </div>
+          </div>
+          <p class="sr-only" id="roof-announcement" role="status" aria-live="polite"></p>
+          <div class="roof-grid">
+            <div class="roof-city">
+              <div class="roof-stack">
+                <img src="../../assets/projects/airbus-batiments/vegas-image.webp" alt="Las Vegas vue du ciel : un quartier pavillonnaire aux toits réguliers, autour d’une rue en courbe." width="608" height="608" fetchpriority="high">
+                <img class="roof-layer is-prediction" src="../../assets/projects/airbus-batiments/vegas-prediction.webp" alt="Prédiction : les mêmes maisons sont détectées, avec des bords plus arrondis qui dépassent des contours." width="608" height="608">
+                <img class="roof-layer is-reference" src="../../assets/projects/airbus-batiments/vegas-reference.webp" alt="Annotation : le contour rectangulaire de chaque maison." width="608" height="608">
+              </div>
+              <p class="roof-city-label">Las Vegas</p>
+            </div>
+            <div class="roof-city">
+              <div class="roof-stack">
+                <img src="../../assets/projects/airbus-batiments/paris-image.webp" alt="Banlieue parisienne vue du ciel : des maisons aux toits sombres, entourées de jardins et d’arbres." width="606" height="606">
+                <img class="roof-layer is-prediction" src="../../assets/projects/airbus-batiments/paris-prediction.webp" alt="Prédiction : des formes arrondies qui débordent des toits." width="606" height="606">
+                <img class="roof-layer is-reference" src="../../assets/projects/airbus-batiments/paris-reference.webp" alt="Annotation : des contours anguleux, parfois décalés par rapport aux toits." width="606" height="606">
+              </div>
+              <p class="roof-city-label">Paris</p>
+            </div>
+          </div>
+          <figcaption id="roof-caption">Annotations et prédictions du modèle sur deux tuiles SpaceNet. Images : SpaceNet, licence CC BY-SA 4.0.</figcaption>
+        </figure>
+
+        <div class="brief brief-wrap">
+          <section aria-labelledby="sujet-title">
+            <h2 id="sujet-title">Le sujet</h2>
+            <p>L’équipe que j’ai rejointe disposait d’un outil de segmentation fondé sur DeepLabV3+, écrit avec TensorFlow et Keras. Mon stage visait à l’étendre aux images Pléiades, d’une résolution de 0,5 m par pixel, et à le rendre plus robuste sur des territoires peu présents dans les données d’entraînement.</p>
+            <p>Le modèle attribue une classe à chaque pixel : bâtiment, autre, ou inconnu quand l’annotateur n’a pas pu trancher. Les bâtiments couvrent environ 15 % des pixels. Je mesure donc le F1 et l’intersection sur union (IoU) de la classe bâtiment plutôt que l’exactitude globale.</p>
+          </section>
+
+          <section aria-labelledby="donnees-title">
+            <h2 id="donnees-title">Les données</h2>
+            <p>J’ai commencé par intégrer à l’outil le jeu ouvert SpaceNet. J’en ai retenu quatre villes acquises par le même satellite : Las Vegas, Paris, Shanghai et Khartoum. Les tuiles mesurent 650 × 650 pixels à 0,3 m de résolution ; je les ai converties de 16 en 8 bits avec GDAL. Chaque ville est découpée en 80 % d’entraînement, 10 % de validation et 10 % de test.</p>
+            <figure>
+              <a href="../../assets/projects/airbus-batiments/spacenet-villes.webp" aria-label="Ouvrir les quatre tuiles SpaceNet en grand"><!-- vignette:article --><img src="../../assets/projects/airbus-batiments/spacenet-villes.webp" alt="Quatre tuiles satellites : pavillons sous les arbres à Paris, grands entrepôts à Khartoum, immeubles et carrefour à Shanghai, lotissement aux toits orangés à Las Vegas." width="1340" height="1108" loading="lazy" decoding="async"><!-- /vignette:article --></a>
+              <figcaption>Paris et Khartoum en haut, Shanghai et Las Vegas en bas. Images : SpaceNet, CC BY-SA 4.0.</figcaption>
+            </figure>
+            <p>Avant d’entraîner, j’ai superposé les annotations aux images dans QGIS. Le défaut le plus fréquent est un décalage. Une image orthorectifiée corrige le relief du terrain, pas la hauteur des bâtiments : selon l’angle de prise de vue, un toit apparaît décalé par rapport aux fondations. Or les annotations décrivent souvent l’emprise au sol, alors que le modèle voit le toit.</p>
+            <figure>
+              <a href="../../assets/projects/airbus-batiments/decalage.webp" aria-label="Ouvrir l’exemple de décalage en grand"><img src="../../assets/projects/airbus-batiments/decalage.webp" alt="Des maisons vues du ciel avec leurs emprises tracées en rouge. Les polygones sont décalés par rapport aux toits visibles." width="1290" height="990" loading="lazy" decoding="async"></a>
+              <figcaption>Les polygones suivent l’emprise au sol ; l’image montre les toits. Image : SpaceNet, CC BY-SA 4.0.</figcaption>
+            </figure>
+          </section>
+
+          <section id="resultats" aria-labelledby="resultats-title">
+            <h2 id="resultats-title">Résultats par ville</h2>
+            <p>J’ai entraîné un modèle par ville. Les scores suivent la difficulté des scènes : meilleurs sur les lotissements réguliers de Las Vegas, plus faibles sur le bâti dense de Khartoum.</p>
+            <table class="brief-table">
+              <caption class="sr-only">Scores de la classe bâtiment par ville</caption>
+              <thead><tr><th scope="col">Ville</th><th scope="col">F1</th><th scope="col">IoU</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Las Vegas</th><td>0,882</td><td>0,718</td></tr>
+                <tr><th scope="row">Paris</th><td>0,797</td><td>0,665</td></tr>
+                <tr><th scope="row">Shanghai</th><td>0,760</td><td>0,616</td></tr>
+                <tr><th scope="row">Khartoum</th><td>0,741</td><td>0,591</td></tr>
+              </tbody>
+            </table>
+            <p class="brief-note">Scores calculés au pixel sur mon découpage de test. Ils ne se comparent pas au classement du défi SpaceNet, qui évalue des polygones.</p>
+            <p>Le défaut est le même partout, et il se voit sur les deux images du haut de la page : les angles droits deviennent des coins arrondis, deux maisons voisines fusionnent, la prédiction déborde sur les jardins. Améliorer les contours est devenu l’objectif du stage.</p>
+          </section>
+
+          <section aria-labelledby="reference-title">
+            <h2 id="reference-title">Un jeu de référence</h2>
+            <p>Pour comparer les essais entre eux, j’ai assemblé un jeu de 6 053 images à partir de trois sources : SpaceNet (4 500 images), Urban 3D Challenge (1 000) et les zones du jeu aérien d’Inria observées par Pléiades (553, dont 129 aux masques corrigés à la main). Le test est à part : une dizaine de scènes Pléiades dont les masques ont été réalignés à la main, jamais utilisées pour entraîner ni pour régler.</p>
+            <p>Le premier entraînement sur ce jeu donne une IoU de 0,68 et un F1 de 0,81.</p>
+            <p>J’avais d’abord ramené toutes les sources à 0,5 m, la résolution de Pléiades. Le modèle entraîné sur les données d’origine obtient de meilleurs scores ; j’ai continué avec celles-ci.</p>
+          </section>
+
+          <section aria-labelledby="contours-title">
+            <h2 id="contours-title">Ce que j’ai essayé pour les contours</h2>
+            <ul>
+              <li><strong>Réaligner les annotations.</strong> J’ai testé le modèle préentraîné de Girard et al. (2018), qui déplace les polygones vers les toits. Le décalage diminue sur certaines scènes, mais la correction part parfois dans la mauvaise direction. Je ne l’ai pas intégré.</li>
+              <li><strong>Changer d’architecture.</strong> U-Net, LinkNet, FPN et PSPNet, entraînés en PyTorch avec un encodeur ResNet-152, convergent plus vite mais restent un peu en dessous de DeepLabV3+.</li>
+              <li><strong>Régler les hyperparamètres.</strong> Les meilleurs résultats viennent d’images de 512 × 512 pixels, de lots de 6 et d’un taux d’apprentissage de 3 × 10<sup>−4</sup>. À mémoire égale, de grandes images avec de petits lots font mieux que l’inverse.</li>
+              <li><strong>Détecter les contours.</strong> J’ai étudié HED, CASENet, SEAL et DFF sans avoir le temps de les implémenter.</li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="bilan-title">
+            <h2 id="bilan-title">Ce que j’en retiens</h2>
+            <p>Aucune de ces pistes n’a apporté plus qu’un petit gain. Le modèle plafonne autour de 0,70 d’IoU, y compris sur des villes occidentales bien cartographiées. Le décalage et la qualité des annotations limitent la précision des contours davantage que le choix du réseau.</p>
+            <p>Le jeu de référence a été l’outil le plus utile du stage. C’est lui qui a montré, contre mon intuition, que reprojeter les données dégradait les résultats.</p>
+            <p>L’entraînement sur plusieurs GPU, lui, n’a jamais fonctionné avec la version de TensorFlow utilisée.</p>
+          </section>
+
+          <footer class="case-end"><a class="text-link" href="../../#projects"><span aria-hidden="true">←</span> Tous les projets</a><a class="text-link" href="../../#contact">Me contacter <span aria-hidden="true">↗</span></a></footer>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer wrap"><span>© <span id="year">2026</span> Stéphane Peillet</span><a href="#top">Retour en haut <span aria-hidden="true">↑</span></a></footer>
+  </body>
+</html>
